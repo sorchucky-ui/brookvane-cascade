@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "basis": "mass_rate",
+  "tolerance": 0.1,
+  "nodes": [{"id":"separate"}],
+  "flows": [
+    {"id":"feed","from":null,"to":"separate","quantity":2.4,"unit":"t/d","uncertainty":0.024},
+    {"id":"product","from":"separate","to":null,"quantity":98.5,"unit":"kg/h","uncertainty":1.0}
+  ]
+}

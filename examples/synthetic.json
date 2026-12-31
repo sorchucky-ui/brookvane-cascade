@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "basis": "mass",
+  "tolerance": 0.1,
+  "nodes": [{"id":"sort"}, {"id":"recover"}],
+  "flows": [
+    {"id":"feed","from":null,"to":"sort","quantity":1,"unit":"t"},
+    {"id":"product_a","from":"sort","to":null,"quantity":700,"unit":"kg"},
+    {"id":"intermediate","from":"sort","to":"recover","quantity":300000,"unit":"g"},
+    {"id":"product_b","from":"recover","to":null,"quantity":250,"unit":"kg"},
+    {"id":"residual","from":"recover","to":null,"quantity":50,"unit":"kg"}
+  ]
+}
