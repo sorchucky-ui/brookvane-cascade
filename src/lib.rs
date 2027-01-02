@@ -4,6 +4,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
+pub mod elements;
 mod formats;
 pub mod profiles;
 pub mod sha256;

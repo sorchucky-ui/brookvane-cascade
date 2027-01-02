@@ -184,6 +184,15 @@ pub struct Component {
     /// Upper bound for a below-detection measurement in the same unit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detection_limit: Option<f64>,
+    /// Optional chemical phase or oxide from the conversion registry (e.g. "Fe2O3", "Sc2O3", "elemental").
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub phase: Option<String>,
+    /// When true, `fraction` is expressed as the declared phase/oxide mass fraction rather than elemental mass fraction.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub as_oxide: Option<bool>,
+    /// Optional product purity in (0, 1].
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub purity: Option<f64>,
 }
 
 /// Informational radioactivity data; no regulatory classification is inferred.
@@ -418,6 +427,19 @@ pub(crate) fn validate(model: &Model) -> Result<(), String> {
                                 "{name}: detection_limit requires below_detection status"
                             )));
                         }
+                    }
+                }
+                if let Some(phase) = &c.phase {
+                    crate::elements::lookup_phase_factor(&c.element, phase)
+                        .map_err(|e| ctx(&format!("{name}: {e}")))?;
+                } else if c.as_oxide == Some(true) {
+                    return Err(ctx(&format!(
+                        "{name}: as_oxide=true requires an explicit phase"
+                    )));
+                }
+                if let Some(purity) = c.purity {
+                    if !purity.is_finite() || purity <= 0.0 || purity > 1.0 {
+                        return Err(ctx(&format!("{name}: purity must be in (0, 1]")));
                     }
                 }
                 let scale = match c.unit {
@@ -750,6 +772,8 @@ pub struct V2Audit {
     pub stock_summary: Option<StockSummary>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub recycle_summary: Option<RecycleSummary>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub composition_feasibility: Vec<crate::elements::FlowCompositionFeasibility>,
 }
 
 #[derive(Default)]
@@ -838,10 +862,17 @@ fn element_contribution(
         // Unknown moisture makes wet<->dry conversion undefined.
         return Ok(ElemContribution::Unknown);
     };
-    let unit_scale = match comp.unit {
+    let raw_unit_scale = match comp.unit {
         ComponentUnit::MassFraction => 1.0,
         ComponentUnit::Ppm => 1e-6,
     };
+    let oxide_div = if comp.as_oxide == Some(true) {
+        let phase = comp.phase.as_deref().unwrap_or("elemental");
+        crate::elements::lookup_phase_factor(&comp.element, phase)?
+    } else {
+        1.0
+    };
+    let unit_scale = raw_unit_scale / oxide_div;
     match comp.status {
         Some(ComponentStatus::BelowDetection) => {
             let lod = comp.detection_limit.unwrap_or(0.0) * unit_scale;
@@ -1102,14 +1133,90 @@ pub(crate) fn evaluate(
         }
     }
 
+    // 3b. Check stream composition physical feasibility (oxide/phase sum <= available mass).
+    let mut composition_feasibility = Vec::new();
+    let mut has_infeasible_composition = false;
+    for flow in &model.flows {
+        let Some(comps) = &flow.components else {
+            continue;
+        };
+        let decomp = &breakdowns[&flow.id];
+        let available_mass = match decomp.dry_mass.or(decomp.wet_mass) {
+            Some(iv) => iv.nominal,
+            None => continue,
+        };
+        let mut known_element_mass_sum = 0.0;
+        let mut implied_phase_mass_sum = 0.0;
+        let mut has_any_known = false;
+        for c in comps {
+            let Some(f) = c.fraction else { continue };
+            let comp_basis = c.basis.unwrap_or(MassBasis::Wet);
+            let base = match comp_basis {
+                MassBasis::Wet => decomp.wet_mass,
+                MassBasis::Dry => decomp.dry_mass,
+            };
+            let Some(base_iv) = base else { continue };
+            has_any_known = true;
+            let raw_scale = match c.unit {
+                ComponentUnit::MassFraction => 1.0,
+                ComponentUnit::Ppm => 1e-6,
+            };
+            let factor = if let Some(phase) = &c.phase {
+                crate::elements::lookup_phase_factor(&c.element, phase)?
+            } else {
+                1.0
+            };
+            let (elem_mass, phase_mass) = if c.as_oxide == Some(true) {
+                let pm = base_iv.nominal * f * raw_scale;
+                (pm / factor, pm)
+            } else {
+                let em = base_iv.nominal * f * raw_scale;
+                (em, em * factor)
+            };
+            known_element_mass_sum += elem_mass;
+            implied_phase_mass_sum += phase_mass;
+        }
+        if has_any_known {
+            let remaining_mass = available_mass - implied_phase_mass_sum;
+            let eps = 1e-6 * available_mass.max(1.0);
+            let feasible = remaining_mass >= -eps;
+            if !feasible {
+                has_infeasible_composition = true;
+                conflicts.push(AuditConflict {
+                    code: "composition_infeasible_negative_remaining_mass".into(),
+                    flow_id: Some(flow.id.clone()),
+                    message: format!(
+                        "flow {}: implied phase/oxide mass ({:.2}) exceeds available mass ({:.2}); remaining mass is {:.2}",
+                        flow.id, implied_phase_mass_sum, available_mass, remaining_mass
+                    ),
+                });
+            }
+            composition_feasibility.push(crate::elements::FlowCompositionFeasibility {
+                flow_id: flow.id.clone(),
+                available_mass,
+                known_element_mass_sum,
+                implied_phase_mass_sum,
+                remaining_mass,
+                feasible,
+            });
+        }
+    }
+
     // 4. Compute four independent axes.
     let mass_status = match mass_overall {
         crate::Verdict::Balanced => PhysicalStatus::Pass,
         crate::Verdict::PossibleBalance => PhysicalStatus::Possible,
         crate::Verdict::Unbalanced => PhysicalStatus::Fail,
     };
+    let feasibility_status = if has_infeasible_composition {
+        PhysicalStatus::Fail
+    } else {
+        PhysicalStatus::Pass
+    };
     let physical_consistency = combine_physical(
-        std::iter::once(mass_status).chain(elemental_balances.iter().map(|e| e.status)),
+        [mass_status, feasibility_status]
+            .into_iter()
+            .chain(elemental_balances.iter().map(|e| e.status)),
     );
 
     let mut total_mass = 0.0;
@@ -1136,7 +1243,11 @@ pub(crate) fn evaluate(
         DataQualityStatus::Partial
     };
 
-    let regulatory_applicability = if !conflicts.is_empty() {
+    let has_regulatory_conflict = conflicts.iter().any(|c| {
+        c.code == "hazard_classification_conflict"
+            || c.code == "radioactivity_classification_conflict"
+    });
+    let regulatory_applicability = if has_regulatory_conflict {
         RegulatoryStatus::Conflict
     } else if let Some(p) = &model.profiles {
         let has_specific =
@@ -1244,5 +1355,6 @@ pub(crate) fn evaluate(
         flow_mass_breakdown,
         stock_summary,
         recycle_summary,
+        composition_feasibility,
     })
 }
