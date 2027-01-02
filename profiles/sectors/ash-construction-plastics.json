@@ -5,7 +5,7 @@
   "name": "Ash and slag, construction waste and plastics",
   "version": "2027.01.02.1",
   "as_of": "2027-01-02",
-  "disclaimer": "Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
+  "disclaimer": "Provena Cascade by Brookvane checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
   "flow_classes": [
     "secondary_material",
     "preparation_for_reuse",

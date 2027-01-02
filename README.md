@@ -1,11 +1,13 @@
-# Brookvane Cascade
+# Provena Cascade by Brookvane
+
+> **Provena Cascade** is part of the Provena product line by [Brookvane](https://brookvane.ru). The Rust crate and CLI binary currently remain `brookvane-cascade` to preserve 0.2.1 compatibility; the next release is also planned under `provena-cascade`.
 
 [![CI](https://github.com/sorchucky-ui/brookvane-cascade/actions/workflows/ci.yml/badge.svg)](https://github.com/sorchucky-ui/brookvane-cascade/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Version 0.2.1** (schema v2 and profiles: unreleased, see [Changelog](CHANGELOG.md)) · [Русская документация](README.ru.md) · [Changelog](CHANGELOG.md)
 
-Brookvane Cascade is a small, auditable Rust tool for checking mass balances in
+Provena Cascade is a small, auditable Rust tool for checking mass balances in
 circular-economy material-flow diagrams. Each process and stream is explicit;
 the CLI normalizes mass units, validates the graph, checks process-level and
 external boundary balances, and exports results for a spreadsheet, an audit or
@@ -18,7 +20,7 @@ for estimating actual recovery rates.
 ## Why it matters
 
 In material flow analysis (MFA), errors in different processes can cancel out
-at the boundary of the whole system. Brookvane Cascade checks every process
+at the boundary of the whole system. Provena Cascade checks every process
 separately, keeps measurement bounds visible, and produces deterministic reports
 that another person can reproduce. It runs offline, so users can audit internal
 data without sending it to a service.
@@ -36,13 +38,13 @@ The tool does not certify compliance with any reporting or EPR regulation.
 
 ## Open formats, standards and data
 
-| Context | Relationship to Brookvane Cascade |
+| Context | Relationship to Provena Cascade |
 | --- | --- |
 | [JSON Schema 2020-12](https://json-schema.org/draft/2020-12) | The input format is published as a [machine-readable schema](docs/model.schema.json) and can be printed with `brookvane-cascade schema`. |
 | CSV / [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180) | Flow tables can be imported from spreadsheets; balances and normalized flows can be exported for Python, R or spreadsheet analysis. |
 | [Graphviz DOT](https://graphviz.org/doc/info/lang.html) and [Mermaid](https://mermaid.js.org/syntax/flowchart.html) | Diagrams preserve individual streams and show the balance verdict of each process. |
 | [UN System of Environmental-Economic Accounting](https://seea.un.org/content/seea-central-framework), [Eurostat circular economy data](https://ec.europa.eu/eurostat/web/circular-economy), [UNEP International Resource Panel data](https://www.resourcepanel.org/global-material-flows-database) | Public methodological frameworks and statistics that can inform a study. Users can manually map selected subsets to the input; there is no direct importer or bundled dataset. |
-| [ISO 59020:2024](https://www.iso.org/standard/80650.html) on measuring circularity performance and [GRI standards](https://www.globalreporting.org/), including GRI 306 on waste | Reporting contexts in which a preliminary mass-balance check may help. Brookvane Cascade does not implement or certify conformity with these standards. |
+| [ISO 59020:2024](https://www.iso.org/standard/80650.html) on measuring circularity performance and [GRI standards](https://www.globalreporting.org/), including GRI 306 on waste | Reporting contexts in which a preliminary mass-balance check may help. Provena Cascade does not implement or certify conformity with these standards. |
 
 When adapting public data, keep a record of its source, license, accounting
 period and transformations. Only acyclic static snapshots are supported.

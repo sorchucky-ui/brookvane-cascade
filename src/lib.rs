@@ -666,8 +666,13 @@ pub fn audit(mut model: Model) -> Result<Report, String> {
 pub fn report_text(report: &Report) -> String {
     use formats::display as d;
     use std::fmt::Write as _;
+    let title = if report.v2_audit.is_some() {
+        "Provena Cascade by Brookvane (brookvane.ru) — material flow audit"
+    } else {
+        "Brookvane Cascade — static mass audit"
+    };
     let mut s = format!(
-        "Brookvane Cascade — static mass audit\nBasis: {} | tolerance: {} | overall: {}",
+        "{title}\nBasis: {} | tolerance: {} | overall: {}",
         report.canonical_unit,
         report.tolerance,
         report.overall.label()

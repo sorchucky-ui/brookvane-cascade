@@ -1,4 +1,6 @@
-# Brookvane Cascade
+# Provena Cascade by Brookvane
+
+> **Provena Cascade** — продукт линейки Provena от компании [Brookvane](https://brookvane.ru). Пакет на crates.io и бинарник CLI пока сохраняют имя `brookvane-cascade` для совместимости с 0.2.1; следующий релиз планируется также под именем `provena-cascade`.
 
 **Версия 0.2.1** (схема v2 и профили: ещё не выпущены, см. [историю изменений](CHANGELOG.md)) · [English](README.md) · [История изменений](CHANGELOG.md)
 

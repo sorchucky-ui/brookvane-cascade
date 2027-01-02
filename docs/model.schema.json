@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Brookvane Cascade model v1 and v2",
+  "title": "Provena Cascade by Brookvane model v1 and v2",
   "type": "object",
   "additionalProperties": false,
   "required": [

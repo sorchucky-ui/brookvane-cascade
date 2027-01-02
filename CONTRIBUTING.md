@@ -1,4 +1,4 @@
-# Contributing to Brookvane Cascade
+# Contributing to Provena Cascade by Brookvane
 
 Bug reports, reproducible synthetic inputs, documentation improvements, and small focused pull requests are welcome. Never include private plant data, customer information, secrets, or patent material in an issue or example.
 
