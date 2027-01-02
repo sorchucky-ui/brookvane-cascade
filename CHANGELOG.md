@@ -6,6 +6,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2027-01-02
+
+### Added
+
+- Release workflow publishes the crate to crates.io using Trusted Publishing after the GitHub Release succeeds.
+
+### Fixed
+
+- CSV balance reports now include `effective_tolerance` and `relative_tolerance` for every process and the network boundary, explaining verdicts when relative tolerance is enabled.
+- Positive quantities, uncertainties and lower bounds that become zero when converted to canonical units are rejected as invalid input (exit code 2).
+
+### Documentation
+
+- Both English and Russian READMEs describe installation from crates.io.
+
+### Compatibility
+
+- The two new CSV columns are appended after `verdict`. Existing column positions and meanings are unchanged; `tolerance` remains the absolute tolerance.
+- Input schema v1, JSON reports and the `flows-csv` export are unchanged.
+
 ## [0.2.0] - 2027-01-02
 
 ### Added
@@ -42,6 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial open-source release: mass and mass-rate audit, interval uncertainty, text, JSON and CSV reports.
 
-[Unreleased]: https://github.com/sorchucky-ui/brookvane-cascade/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/sorchucky-ui/brookvane-cascade/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/sorchucky-ui/brookvane-cascade/releases/tag/v0.2.1
 [0.2.0]: https://github.com/sorchucky-ui/brookvane-cascade/releases/tag/v0.2.0
 [0.1.0]: https://github.com/sorchucky-ui/brookvane-cascade/commit/2d10048b18ccee000a7ef04d1cd3e79ecccc9b4a

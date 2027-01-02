@@ -161,5 +161,5 @@ fn text_and_csv_include_all_balances() {
     let csv = report_csv(&report);
     assert_eq!(csv.lines().count(), 4);
     assert!(csv.contains("network,__network__,kg,"));
-    assert!(csv.lines().all(|line| line.split(',').count() == 14));
+    assert!(csv.lines().all(|line| line.split(',').count() == 16));
 }

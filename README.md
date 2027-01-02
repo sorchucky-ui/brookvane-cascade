@@ -3,7 +3,7 @@
 [![CI](https://github.com/sorchucky-ui/brookvane-cascade/actions/workflows/ci.yml/badge.svg)](https://github.com/sorchucky-ui/brookvane-cascade/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Version 0.2.0** · [Русская документация](README.ru.md) · [Changelog](CHANGELOG.md)
+**Version 0.2.1** · [Русская документация](README.ru.md) · [Changelog](CHANGELOG.md)
 
 Brookvane Cascade is a small, auditable Rust tool for checking mass balances in
 circular-economy material-flow diagrams. Each process and stream is explicit;
@@ -49,7 +49,15 @@ period and transformations. Only acyclic static snapshots are supported.
 
 ## Install
 
-Download an archive for Linux (x86_64, static musl), macOS (Intel or Apple
+Install from [crates.io](https://crates.io/crates/brookvane-cascade) with Rust
+1.85 or later. Library documentation is on
+[docs.rs](https://docs.rs/brookvane-cascade).
+
+```sh
+cargo install --locked brookvane-cascade
+```
+
+Alternatively, download an archive for Linux (x86_64, static musl), macOS (Intel or Apple
 Silicon) or Windows (x86_64) from
 [GitHub Releases](https://github.com/sorchucky-ui/brookvane-cascade/releases).
 Verify the download against the `SHA256SUMS` file attached to the same release:
@@ -108,6 +116,17 @@ Brookvane Cascade — static mass audit
 Basis: kg/h | tolerance: 0.1 | overall: possible_balance
 separate: in=100 out=98.5 residual=1.5 bounds=[-0.5,3.5] possible_balance
 __network__: in=100 out=98.5 residual=1.5 bounds=[-0.5,3.5] possible_balance
+```
+
+CSV output for the synthetic example appends the tolerance actually applied
+to each process and to the network boundary:
+
+<!-- output: audit examples/synthetic.json --format csv --relative-tolerance 0.02 -->
+```text
+scope,id,unit,tolerance,input_nominal,input_lower,input_upper,output_nominal,output_lower,output_upper,residual_nominal,residual_lower,residual_upper,verdict,effective_tolerance,relative_tolerance
+node,sort,kg,0.1,1000,1000,1000,1000,1000,1000,0,0,0,balanced,20.1,0.02
+node,recover,kg,0.1,300,300,300,300,300,300,0,0,0,balanced,6.1,0.02
+network,__network__,kg,0.1,1000,1000,1000,1000,1000,1000,0,0,0,balanced,20.1,0.02
 ```
 
 Text output and diagram labels round values to 12 significant digits for
@@ -185,6 +204,10 @@ CSV input requires an explicit basis and tolerance.
   and `to` IDs (JSON `null` indicates an external endpoint), nonnegative finite
   `quantity`, unit, and optional nonnegative absolute `uncertainty` in that
   unit (default zero). Uncertainty cannot exceed quantity.
+- If a positive quantity, uncertainty or lower bound (`quantity − uncertainty`)
+  becomes zero when converted to canonical units, or if a normalized value is
+  not finite, the whole model is rejected with exit code 2. Explicit zero
+  values and nonzero subnormal values remain accepted.
 - IDs use 1–64 ASCII letters, digits, dot, underscore or hyphen, with an
   alphanumeric first character. Unknown JSON fields are rejected.
 - The graph must be acyclic; every process needs input and output and the
@@ -214,7 +237,14 @@ flows cancel in network accounting; however, cancelling errors across two
 processes never hides them. JSON export includes original and normalized
 flow quantities, topological order, all balances, and the tolerance.
 CSV export provides summary balances suitable for read-only inspection or
-import. Text shows the same summary. Reports are stable under input
+import. In each process row (`scope=node`) and the network boundary row
+(`scope=network`), `tolerance` is the input absolute tolerance,
+`effective_tolerance` is the tolerance used for that row's verdict, and
+`relative_tolerance` is the input fraction. Both additional columns appear after
+`verdict`. Without relative tolerance, `effective_tolerance` equals `tolerance`
+and `relative_tolerance` is `0`. Existing CSV columns keep their positions and
+meanings; consumers that require an exact column count must accept the two new
+columns. The separate `flows-csv` export is unchanged. Text shows the same summary. Reports are stable under input
 node/flow reordering, with no network calls or dates inserted.
 
 The interval interpretation is conservative, not a probability, confidence
