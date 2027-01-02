@@ -955,6 +955,306 @@
           "type": "null"
         }
       ]
+    },
+    "fx_rates": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "currency",
+              "value_rub",
+              "date",
+              "source"
+            ],
+            "properties": {
+              "currency": {
+                "type": "string",
+                "minLength": 1
+              },
+              "nominal": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1
+              },
+              "value_rub": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "date": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-fA-F]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "measured",
+                      "derived",
+                      "assumed",
+                      "literature",
+                      "contract",
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "evidence_id": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "scenarios": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "currency",
+              "period",
+              "boundary_id",
+              "streams"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "currency": {
+                "type": "string",
+                "minLength": 1
+              },
+              "period": {
+                "type": "string",
+                "minLength": 1
+              },
+              "boundary_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fx_date": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "streams": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "flow_id",
+                    "status",
+                    "payable_tonnes"
+                  ],
+                  "properties": {
+                    "flow_id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "enum": [
+                        "produced",
+                        "meets_spec",
+                        "sold"
+                      ]
+                    },
+                    "payable_tonnes": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "unit_price": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "micro"
+                          ],
+                          "properties": {
+                            "micro": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "impurity_discount_per_t": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "micro"
+                          ],
+                          "properties": {
+                            "micro": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "logistics_per_t": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "micro"
+                          ],
+                          "properties": {
+                            "micro": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "preparation_per_t": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "micro"
+                          ],
+                          "properties": {
+                            "micro": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              "matrix_tonnes": {
+                "type": "number",
+                "minimum": 0
+              },
+              "matrix_price_per_t": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "micro"
+                    ],
+                    "properties": {
+                      "micro": {
+                        "type": "integer"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "opex": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "micro"
+                    ],
+                    "properties": {
+                      "micro": {
+                        "type": "integer"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "verified_disposal_savings": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "micro"
+                    ],
+                    "properties": {
+                      "micro": {
+                        "type": "integer"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "$defs": {

@@ -260,5 +260,93 @@
       "metals",
       "ree"
     ]
-  }
+  },
+  "fx_rates": [
+    {
+      "currency": "USD",
+      "nominal": 1,
+      "value_rub": 83.0028,
+      "date": "2026-12-31",
+      "source": "https://www.cbr.ru/scripts/XML_daily.asp?date_req=02/01/2027",
+      "sha256": "4cbbf9e33da3923316cb0e48b4e631a784acecc027f83f0353f2fc2835360865",
+      "status": "measured"
+    },
+    {
+      "currency": "CNY",
+      "nominal": 1,
+      "value_rub": 12.4264,
+      "date": "2026-12-31",
+      "source": "https://www.cbr.ru/scripts/XML_daily.asp?date_req=02/01/2027",
+      "sha256": "4cbbf9e33da3923316cb0e48b4e631a784acecc027f83f0353f2fc2835360865",
+      "status": "measured"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "A",
+      "name": "Base pre-feasibility (Fe + matrix)",
+      "currency": "RUB",
+      "period": "2027-annual",
+      "boundary_id": "plant-gate",
+      "fx_date": "2026-12-31",
+      "streams": [
+        {
+          "flow_id": "fe_concentrate",
+          "status": "sold",
+          "payable_tonnes": 1,
+          "unit_price": {
+            "micro": 799120000000000
+          }
+        }
+      ],
+      "matrix_tonnes": 472882,
+      "matrix_price_per_t": {
+        "micro": 425200000
+      }
+    },
+    {
+      "id": "B",
+      "name": "Separate Sc module option",
+      "currency": "RUB",
+      "period": "2027-annual",
+      "boundary_id": "plant-gate",
+      "fx_date": "2026-12-31",
+      "streams": [
+        {
+          "flow_id": "fe_concentrate",
+          "status": "sold",
+          "payable_tonnes": 1,
+          "unit_price": {
+            "micro": 876050000000000
+          }
+        }
+      ],
+      "matrix_tonnes": 409523,
+      "matrix_price_per_t": {
+        "micro": 425200000
+      }
+    },
+    {
+      "id": "C",
+      "name": "R&D deep processing",
+      "currency": "RUB",
+      "period": "2027-annual",
+      "boundary_id": "plant-gate",
+      "fx_date": "2026-12-31",
+      "streams": [
+        {
+          "flow_id": "fe_concentrate",
+          "status": "sold",
+          "payable_tonnes": 1,
+          "unit_price": {
+            "micro": 880760000000000
+          }
+        }
+      ],
+      "matrix_tonnes": 372882,
+      "matrix_price_per_t": {
+        "micro": 425200000
+      }
+    }
+  ]
 }
