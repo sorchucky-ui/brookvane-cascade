@@ -1,0 +1,195 @@
+{
+  "schema_version": 2,
+  "basis": "mass",
+  "tolerance": 1,
+  "nodes": [
+    {
+      "id": "ash_sorting",
+      "kind": "process"
+    },
+    {
+      "id": "aggregate_line",
+      "kind": "process"
+    }
+  ],
+  "flows": [
+    {
+      "id": "ash_feed",
+      "from": null,
+      "to": "ash_sorting",
+      "quantity": 500000,
+      "unit": "t",
+      "mass_basis": "dry",
+      "class": "primary_material",
+      "hazard": {
+        "category": "non_hazardous",
+        "national_codes": {
+          "ru": "V"
+        }
+      },
+      "components": [
+        {
+          "element": "Si",
+          "fraction": 0.24,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "SiO2"
+        },
+        {
+          "element": "Al",
+          "fraction": 0.11,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Al2O3"
+        },
+        {
+          "element": "Fe",
+          "fraction": 0.06,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Fe2O3"
+        }
+      ],
+      "evidence": {
+        "source": "synthetic_fixture",
+        "ref": "ZSHO-SYN-001"
+      }
+    },
+    {
+      "id": "magnetic_fraction",
+      "from": "ash_sorting",
+      "to": null,
+      "quantity": 35000,
+      "unit": "t",
+      "mass_basis": "dry",
+      "class": "product",
+      "hazard": "non_hazardous",
+      "components": [
+        {
+          "element": "Si",
+          "fraction": 0.05,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "SiO2"
+        },
+        {
+          "element": "Al",
+          "fraction": 0.04,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Al2O3"
+        },
+        {
+          "element": "Fe",
+          "fraction": 0.5,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Fe2O3"
+        }
+      ],
+      "evidence": {
+        "source": "synthetic_fixture",
+        "ref": "ZSHO-SYN-002"
+      }
+    },
+    {
+      "id": "mineral_tail",
+      "from": "ash_sorting",
+      "to": "aggregate_line",
+      "quantity": 465000,
+      "unit": "t",
+      "mass_basis": "dry",
+      "class": "internal",
+      "hazard": "non_hazardous",
+      "components": [
+        {
+          "element": "Si",
+          "fraction": 0.2543010752688172,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "SiO2"
+        },
+        {
+          "element": "Al",
+          "fraction": 0.11526881720430109,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Al2O3"
+        },
+        {
+          "element": "Fe",
+          "fraction": 0.026881720430107527,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Fe2O3"
+        }
+      ],
+      "evidence": {
+        "source": "synthetic_fixture",
+        "ref": "ZSHO-SYN-003"
+      }
+    },
+    {
+      "id": "lightweight_aggregate",
+      "from": "aggregate_line",
+      "to": null,
+      "quantity": 465000,
+      "unit": "t",
+      "mass_basis": "dry",
+      "class": "recycling",
+      "hazard": {
+        "category": "non_hazardous",
+        "national_codes": {
+          "ru": "V"
+        }
+      },
+      "components": [
+        {
+          "element": "Si",
+          "fraction": 0.2543010752688172,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "SiO2"
+        },
+        {
+          "element": "Al",
+          "fraction": 0.11526881720430109,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Al2O3"
+        },
+        {
+          "element": "Fe",
+          "fraction": 0.026881720430107527,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Fe2O3"
+        }
+      ],
+      "evidence": {
+        "source": "synthetic_fixture",
+        "ref": "ZSHO-SYN-004"
+      }
+    }
+  ],
+  "profiles": {
+    "jurisdictions": [
+      "ru"
+    ],
+    "sectors": [
+      "ash-construction-plastics"
+    ]
+  }
+}

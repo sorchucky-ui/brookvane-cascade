@@ -1,0 +1,264 @@
+{
+  "schema_version": 2,
+  "basis": "mass",
+  "tolerance": 1,
+  "nodes": [
+    {
+      "id": "magnetic_sep",
+      "kind": "process"
+    },
+    {
+      "id": "binder_prep",
+      "kind": "process"
+    }
+  ],
+  "flows": [
+    {
+      "id": "rm_feed",
+      "from": null,
+      "to": "magnetic_sep",
+      "quantity": 600000,
+      "unit": "t",
+      "mass_basis": "dry",
+      "class": "primary_material",
+      "hazard": {
+        "category": "non_hazardous",
+        "national_codes": {
+          "ru": "V"
+        }
+      },
+      "moisture": {
+        "fraction": 0.22,
+        "basis": "wet_mass"
+      },
+      "components": [
+        {
+          "element": "Fe",
+          "fraction": 0.28,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Fe2O3"
+        },
+        {
+          "element": "Al",
+          "fraction": 0.08,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Al2O3"
+        },
+        {
+          "element": "Ti",
+          "fraction": 0.025,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "TiO2"
+        },
+        {
+          "element": "Na",
+          "fraction": 0.03,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Na2O"
+        },
+        {
+          "element": "Sc",
+          "fraction": 80,
+          "unit": "ppm",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Sc2O3"
+        }
+      ],
+      "evidence": {
+        "source": "synthetic_fixture",
+        "ref": "RM-SYN-001"
+      }
+    },
+    {
+      "id": "fe_concentrate",
+      "from": "magnetic_sep",
+      "to": null,
+      "quantity": 127118,
+      "unit": "t",
+      "mass_basis": "dry",
+      "class": "product",
+      "hazard": "non_hazardous",
+      "components": [
+        {
+          "element": "Fe",
+          "fraction": 0.56,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Fe2O3"
+        },
+        {
+          "element": "Al",
+          "fraction": 0.02,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Al2O3"
+        },
+        {
+          "element": "Ti",
+          "fraction": 0.015,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "TiO2"
+        },
+        {
+          "element": "Na",
+          "fraction": 0.005,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Na2O"
+        },
+        {
+          "element": "Sc",
+          "fraction": 30,
+          "unit": "ppm",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Sc2O3"
+        }
+      ],
+      "evidence": {
+        "source": "synthetic_fixture",
+        "ref": "RM-SYN-002"
+      }
+    },
+    {
+      "id": "mineral_matrix",
+      "from": "magnetic_sep",
+      "to": "binder_prep",
+      "quantity": 472882,
+      "unit": "t",
+      "mass_basis": "dry",
+      "class": "internal",
+      "hazard": "non_hazardous",
+      "components": [
+        {
+          "element": "Fe",
+          "fraction": 0.2047316666737157,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Fe2O3"
+        },
+        {
+          "element": "Al",
+          "fraction": 0.09612892856991807,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Al2O3"
+        },
+        {
+          "element": "Ti",
+          "fraction": 0.02768815476165301,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "TiO2"
+        },
+        {
+          "element": "Na",
+          "fraction": 0.03672038690413253,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Na2O"
+        },
+        {
+          "element": "Sc",
+          "fraction": 93.44077380826506,
+          "unit": "ppm",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Sc2O3"
+        }
+      ],
+      "evidence": {
+        "source": "synthetic_fixture",
+        "ref": "RM-SYN-003"
+      }
+    },
+    {
+      "id": "construction_product",
+      "from": "binder_prep",
+      "to": null,
+      "quantity": 472882,
+      "unit": "t",
+      "mass_basis": "dry",
+      "class": "recycling",
+      "hazard": {
+        "category": "non_hazardous",
+        "national_codes": {
+          "ru": "V"
+        }
+      },
+      "components": [
+        {
+          "element": "Fe",
+          "fraction": 0.2047316666737157,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Fe2O3"
+        },
+        {
+          "element": "Al",
+          "fraction": 0.09612892856991807,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Al2O3"
+        },
+        {
+          "element": "Ti",
+          "fraction": 0.02768815476165301,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "TiO2"
+        },
+        {
+          "element": "Na",
+          "fraction": 0.03672038690413253,
+          "unit": "mass_fraction",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Na2O"
+        },
+        {
+          "element": "Sc",
+          "fraction": 93.44077380826506,
+          "unit": "ppm",
+          "basis": "dry",
+          "status": "known",
+          "phase": "Sc2O3"
+        }
+      ],
+      "evidence": {
+        "source": "synthetic_fixture",
+        "ref": "RM-SYN-004"
+      }
+    }
+  ],
+  "profiles": {
+    "jurisdictions": [
+      "ru"
+    ],
+    "sectors": [
+      "metals",
+      "ree"
+    ]
+  }
+}
