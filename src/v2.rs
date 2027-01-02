@@ -230,6 +230,20 @@ pub struct Evidence {
     pub source: String,
     #[serde(default, rename = "ref", skip_serializing_if = "Option::is_none")]
     pub reference: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub date: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub period_or_batch: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub method: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lab_or_instrument: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<crate::evidence::DataStatus>,
 }
 
 /// Facility associated with the model.
@@ -329,6 +343,7 @@ pub(crate) fn validate(model: &Model) -> Result<(), String> {
     if model.schema_version == 1 {
         let has_v2 = model.facilities.is_some()
             || model.profiles.is_some()
+            || model.evidence_registry.is_some()
             || model
                 .nodes
                 .iter()
@@ -555,6 +570,7 @@ pub(crate) fn validate(model: &Model) -> Result<(), String> {
             }
         }
     }
+    crate::evidence::validate_registry(model)?;
     if let Some(p) = &model.profiles {
         let mut seen = BTreeSet::new();
         for j in &p.jurisdictions {
@@ -774,6 +790,9 @@ pub struct V2Audit {
     pub recycle_summary: Option<RecycleSummary>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub composition_feasibility: Vec<crate::elements::FlowCompositionFeasibility>,
+    pub manifest: crate::evidence::AuditManifest,
+    pub evidence_coverage: crate::evidence::EvidenceCoverage,
+    pub lineage: Vec<crate::evidence::LineageEntry>,
 }
 
 #[derive(Default)]
@@ -1341,6 +1360,9 @@ pub(crate) fn evaluate(
         Vec::new()
     };
 
+    let (manifest, evidence_coverage, lineage) =
+        crate::evidence::compute_coverage_and_lineage(model, canonical_flows, order)?;
+
     Ok(V2Audit {
         axes: VerdictAxes {
             physical_consistency,
@@ -1356,5 +1378,8 @@ pub(crate) fn evaluate(
         stock_summary,
         recycle_summary,
         composition_feasibility,
+        manifest,
+        evidence_coverage,
+        lineage,
     })
 }

@@ -199,6 +199,7 @@ pub fn parse_csv(input: &str, basis: Basis, tolerance: f64) -> Result<Model, Str
             .collect(),
         facilities: None,
         profiles: None,
+        evidence_registry: None,
         flows,
     })
 }
