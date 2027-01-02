@@ -26,7 +26,7 @@ impl Basis {
             Self::MassRate => "kg/h",
         }
     }
-    fn factor(self, unit: &str) -> Option<f64> {
+    pub(crate) fn factor(self, unit: &str) -> Option<f64> {
         match (self, unit) {
             (Self::Mass, "g") | (Self::MassRate, "g/h") => Some(0.001),
             (Self::Mass, "kg") | (Self::MassRate, "kg/h") => Some(1.0),
@@ -65,6 +65,9 @@ pub struct Node {
     /// Optional node kind (schema v2 only).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kind: Option<v2::NodeKind>,
+    /// Optional opening/closing stock inventory (schema v2 only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stock: Option<v2::Stock>,
 }
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -94,6 +97,12 @@ pub struct Flow {
     pub moisture: Option<v2::Moisture>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub evidence: Option<v2::Evidence>,
+    /// Optional wet/dry mass basis for quantity (schema v2 only, default wet/as-is).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mass_basis: Option<v2::MassBasis>,
+    /// Marks an explicit measured internal recirculation edge (schema v2 only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recycle: Option<bool>,
 }
 
 fn required_nullable<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
@@ -332,6 +341,7 @@ impl From<LegacyModel> for Model {
                 .map(|n| Node {
                     id: n.id,
                     kind: None,
+                    stock: None,
                 })
                 .collect(),
             flows: m
@@ -351,6 +361,8 @@ impl From<LegacyModel> for Model {
                     radioactivity: None,
                     moisture: None,
                     evidence: None,
+                    mass_basis: None,
+                    recycle: None,
                 })
                 .collect(),
             facilities: None,
@@ -418,11 +430,34 @@ pub fn audit(mut model: Model) -> Result<Report, String> {
     let mut totals: BTreeMap<String, Totals> = BTreeMap::new();
     let mut successors: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut indegree: BTreeMap<String, usize> = BTreeMap::new();
+    let mut node_stocks: BTreeMap<String, (Interval, Interval)> = BTreeMap::new();
+    let mut total_opening_stock = Interval::default();
+    let mut total_closing_stock = Interval::default();
     for node in &model.nodes {
         if !valid_id(&node.id) || node.id == "__network__" {
             return Err(format!("invalid/reserved node id {:?}", node.id));
         }
-        if totals.insert(node.id.clone(), Totals::default()).is_some() {
+        let mut t = Totals::default();
+        if let Some(st) = &node.stock {
+            let factor = model.basis.factor(&st.unit).ok_or_else(|| {
+                format!(
+                    "node {}: unsupported stock unit {:?} for {:?}",
+                    node.id, st.unit, model.basis
+                )
+            })?;
+            let opening = Interval::new(st.opening, st.opening_uncertainty, factor)
+                .map_err(|e| format!("node {} stock opening: {e}", node.id))?;
+            let closing = Interval::new(st.closing, st.closing_uncertainty, factor)
+                .map_err(|e| format!("node {} stock closing: {e}", node.id))?;
+            t.input = t.input.add(opening)?;
+            t.output = t.output.add(closing)?;
+            t.has_input = true;
+            t.has_output = true;
+            total_opening_stock = total_opening_stock.add(opening)?;
+            total_closing_stock = total_closing_stock.add(closing)?;
+            node_stocks.insert(node.id.clone(), (opening, closing));
+        }
+        if totals.insert(node.id.clone(), t).is_some() {
             return Err(format!("duplicate node {}", node.id));
         }
         successors.insert(node.id.clone(), Vec::new());
@@ -484,8 +519,10 @@ pub fn audit(mut model: Model) -> Result<Report, String> {
             }
         }
         if let (Some(a), Some(b)) = (&flow.from, &flow.to) {
-            successors.get_mut(a).expect("known node").push(b.clone());
-            *indegree.get_mut(b).expect("known node") += 1;
+            if flow.recycle != Some(true) {
+                successors.get_mut(a).expect("known node").push(b.clone());
+                *indegree.get_mut(b).expect("known node") += 1;
+            }
         }
         canonical_flows.insert(flow.id.clone(), amount);
         normalized.push(NormalizedFlow {
@@ -559,11 +596,13 @@ pub fn audit(mut model: Model) -> Result<Report, String> {
             model.relative_tolerance,
         )?);
     }
-    // Boundary check uses only external streams, so common internal flows cancel.
+    // Boundary check uses external streams plus opening/closing inventory, so internal flows cancel.
+    let network_in = external_input.add(total_opening_stock)?;
+    let network_out = external_output.add(total_closing_stock)?;
     let network = Balance::new(
         "__network__".into(),
-        external_input,
-        external_output,
+        network_in,
+        network_out,
         model.tolerance,
         model.relative_tolerance,
     )?;
@@ -577,6 +616,9 @@ pub fn audit(mut model: Model) -> Result<Report, String> {
         Some(v2::evaluate(
             &model,
             &canonical_flows,
+            &node_stocks,
+            external_input,
+            external_output,
             &order,
             mass_overall,
         )?)

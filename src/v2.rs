@@ -130,8 +130,32 @@ pub struct Codes {
 }
 
 string_enum!(
+    /// Mass basis for a flow quantity or component fraction.
+    MassBasis {
+        Wet => "wet",
+        Dry => "dry",
+    }
+);
+
+/// Opening and closing inventory for a node over the accounting period.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Stock {
+    pub opening: f64,
+    pub closing: f64,
+    pub unit: String,
+    #[serde(default)]
+    pub opening_uncertainty: f64,
+    #[serde(default)]
+    pub closing_uncertainty: f64,
+}
+
+string_enum!(
     /// Unit of an element fraction.
-    ComponentUnit { MassFraction => "mass_fraction" }
+    ComponentUnit {
+        MassFraction => "mass_fraction",
+        Ppm => "ppm",
+    }
 );
 string_enum!(
     /// Knowledge status of an element fraction.
@@ -148,13 +172,16 @@ string_enum!(
 pub struct Component {
     /// Chemical element symbol, for example Au.
     pub element: String,
-    /// Mass fraction in [0, 1]. Missing or null means unknown, never zero.
+    /// Mass fraction in [0, 1] (or ppm in [0, 1e6]). Missing or null means unknown, never zero.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fraction: Option<f64>,
     pub unit: ComponentUnit,
+    /// Optional wet/dry basis for this component fraction (defaults to wet/as-is).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub basis: Option<MassBasis>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub status: Option<ComponentStatus>,
-    /// Upper mass-fraction bound for a below-detection measurement.
+    /// Upper bound for a below-detection measurement in the same unit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detection_limit: Option<f64>,
 }
@@ -250,6 +277,11 @@ pub(crate) fn check_objects(value: &serde_json::Value) -> Result<(), String> {
         }
     }
     object(&value["profiles"], "profiles")?;
+    if let Some(nodes) = value["nodes"].as_array() {
+        for (i, node) in nodes.iter().enumerate() {
+            object(&node["stock"], &format!("nodes[{i}].stock"))?;
+        }
+    }
     if let Some(items) = value["facilities"].as_array() {
         for (i, item) in items.iter().enumerate() {
             if !item.is_object() {
@@ -288,7 +320,10 @@ pub(crate) fn validate(model: &Model) -> Result<(), String> {
     if model.schema_version == 1 {
         let has_v2 = model.facilities.is_some()
             || model.profiles.is_some()
-            || model.nodes.iter().any(|n| n.kind.is_some())
+            || model
+                .nodes
+                .iter()
+                .any(|n| n.kind.is_some() || n.stock.is_some())
             || model.flows.iter().any(|f| {
                 f.class.is_some()
                     || f.hazard.is_some()
@@ -297,6 +332,8 @@ pub(crate) fn validate(model: &Model) -> Result<(), String> {
                     || f.radioactivity.is_some()
                     || f.moisture.is_some()
                     || f.evidence.is_some()
+                    || f.mass_basis.is_some()
+                    || f.recycle.is_some()
             });
         return if has_v2 {
             Err("schema v2 fields require schema_version 2".into())
@@ -336,8 +373,20 @@ pub(crate) fn validate(model: &Model) -> Result<(), String> {
                     return Err(ctx(&format!("duplicate component {}", c.element)));
                 }
                 let name = format!("component {}", c.element);
-                check(fraction(c.fraction, &format!("{name} fraction")))?;
-                check(fraction(
+                let check_comp_val = |value: Option<f64>, field: &str| -> Result<(), String> {
+                    if let Some(v) = value {
+                        let max = match c.unit {
+                            ComponentUnit::MassFraction => 1.0,
+                            ComponentUnit::Ppm => 1_000_000.0,
+                        };
+                        if !v.is_finite() || !(0.0..=max).contains(&v) {
+                            return Err(format!("{field} must be between 0 and {max}"));
+                        }
+                    }
+                    Ok(())
+                };
+                check(check_comp_val(c.fraction, &format!("{name} fraction")))?;
+                check(check_comp_val(
                     c.detection_limit,
                     &format!("{name} detection_limit"),
                 ))?;
@@ -371,7 +420,11 @@ pub(crate) fn validate(model: &Model) -> Result<(), String> {
                         }
                     }
                 }
-                sum += c.fraction.unwrap_or(0.0);
+                let scale = match c.unit {
+                    ComponentUnit::MassFraction => 1.0,
+                    ComponentUnit::Ppm => 1e-6,
+                };
+                sum += c.fraction.unwrap_or(0.0) * scale;
             }
             if sum > 1.0 + 1e-12 {
                 return Err(ctx("sum of known component fractions exceeds 1"));
@@ -388,23 +441,46 @@ pub(crate) fn validate(model: &Model) -> Result<(), String> {
                 }
             }
         }
+        if flow.recycle == Some(true) && (flow.from.is_none() || flow.to.is_none()) {
+            return Err(ctx(
+                "recycle flow must be an internal stream between two process nodes",
+            ));
+        }
         if let Some(m) = &flow.moisture {
             check(fraction(m.fraction, "moisture.fraction"))?;
-            if let (Some(mf), Some(components)) = (m.fraction, &flow.components) {
-                let comp_sum: f64 = components.iter().filter_map(|c| c.fraction).sum();
-                let has_positive_comp = components
-                    .iter()
-                    .filter_map(|c| c.fraction)
-                    .any(|f| f > 0.0);
-                if mf >= 1.0 - 1e-12 && has_positive_comp {
-                    return Err(ctx(
-                        "100% moisture flow cannot contain positive dry component fraction",
-                    ));
+            if let Some(mf) = m.fraction {
+                if flow.mass_basis == Some(MassBasis::Dry)
+                    && mf >= 1.0 - 1e-12
+                    && flow.quantity > 0.0
+                {
+                    return Err(ctx("100% moisture flow cannot have positive dry mass"));
                 }
-                if mf + comp_sum > 1.0 + 1e-12 {
-                    return Err(ctx(
-                        "moisture fraction plus known component fractions exceeds 1",
-                    ));
+                if let Some(components) = &flow.components {
+                    let wet_comp_sum: f64 = components
+                        .iter()
+                        .filter(|c| c.basis.unwrap_or(MassBasis::Wet) == MassBasis::Wet)
+                        .filter_map(|c| {
+                            let scale = match c.unit {
+                                ComponentUnit::MassFraction => 1.0,
+                                ComponentUnit::Ppm => 1e-6,
+                            };
+                            c.fraction.map(|f| f * scale)
+                        })
+                        .sum();
+                    let has_positive_comp = components
+                        .iter()
+                        .filter_map(|c| c.fraction)
+                        .any(|f| f > 0.0);
+                    if mf >= 1.0 - 1e-12 && has_positive_comp {
+                        return Err(ctx(
+                            "100% moisture flow cannot contain positive dry component fraction",
+                        ));
+                    }
+                    if mf + wet_comp_sum > 1.0 + 1e-12 {
+                        return Err(ctx(
+                            "moisture fraction plus known component fractions exceeds 1",
+                        ));
+                    }
                 }
             }
         }
@@ -417,6 +493,25 @@ pub(crate) fn validate(model: &Model) -> Result<(), String> {
     let mut nodes = BTreeMap::new();
     for node in &model.nodes {
         nodes.insert(node.id.as_str(), ());
+        if let Some(st) = &node.stock {
+            if model.basis.factor(&st.unit).is_none() {
+                return Err(format!(
+                    "node {}: unsupported stock unit {:?} for {:?}",
+                    node.id, st.unit, model.basis
+                ));
+            }
+            for (name, val, unc) in [
+                ("opening", st.opening, st.opening_uncertainty),
+                ("closing", st.closing, st.closing_uncertainty),
+            ] {
+                if !val.is_finite() || !unc.is_finite() || val < 0.0 || unc < 0.0 || unc > val {
+                    return Err(format!(
+                        "node {}: stock {name} and uncertainty must be finite, nonnegative, and uncertainty <= value",
+                        node.id
+                    ));
+                }
+            }
+        }
     }
     if let Some(facilities) = &model.facilities {
         let mut seen = BTreeSet::new();
@@ -599,6 +694,49 @@ pub struct AuditConflict {
     pub message: String,
 }
 
+/// Wet, dry, and water mass decomposition for a single flow.
+#[derive(Debug, Clone, Serialize)]
+pub struct FlowMassBreakdown {
+    pub flow_id: String,
+    pub mass_basis: MassBasis,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub wet_mass: Option<crate::Interval>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dry_mass: Option<crate::Interval>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub water_mass: Option<crate::Interval>,
+}
+
+/// Stock change summary for a single node.
+#[derive(Debug, Clone, Serialize)]
+pub struct NodeStockSummary {
+    pub node_id: String,
+    pub opening: crate::Interval,
+    pub closing: crate::Interval,
+    /// closing - opening (positive = accumulation, negative = drawdown; never waste).
+    pub net_change: crate::Interval,
+}
+
+/// Period inventory summary across all nodes with declared stocks.
+#[derive(Debug, Clone, Serialize)]
+pub struct StockSummary {
+    pub opening_total: crate::Interval,
+    pub closing_total: crate::Interval,
+    pub net_change: crate::Interval,
+    pub nodes: Vec<NodeStockSummary>,
+}
+
+/// Explicit internal recirculation summary separated from external boundary flows.
+#[derive(Debug, Clone, Serialize)]
+pub struct RecycleSummary {
+    pub recycle_flow_ids: Vec<String>,
+    pub internal_recycle_total: crate::Interval,
+    pub external_input_total: crate::Interval,
+    pub external_output_total: crate::Interval,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub internal_turnover_ratio: Option<f64>,
+}
+
 /// Structured v2 audit summary attached to schema v2 reports.
 #[derive(Debug, Clone, Serialize)]
 pub struct V2Audit {
@@ -606,6 +744,12 @@ pub struct V2Audit {
     pub confirmed_mass_share: f64,
     pub elemental_balances: Vec<ElementBalance>,
     pub conflicts: Vec<AuditConflict>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub flow_mass_breakdown: Vec<FlowMassBreakdown>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stock_summary: Option<StockSummary>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recycle_summary: Option<RecycleSummary>,
 }
 
 #[derive(Default)]
@@ -625,9 +769,58 @@ enum ElemContribution {
     Unknown,
 }
 
-fn element_contribution(
+fn scale_interval(iv: crate::Interval, factor: f64) -> Result<crate::Interval, String> {
+    let out = crate::Interval {
+        nominal: iv.nominal * factor,
+        lower: iv.lower * factor,
+        upper: iv.upper * factor,
+    };
+    if !out.nominal.is_finite() || !out.lower.is_finite() || !out.upper.is_finite() {
+        Err("arithmetic overflow in mass decomposition".into())
+    } else {
+        Ok(out)
+    }
+}
+
+fn decompose_flow_mass(
     flow: &crate::Flow,
     canonical: crate::Interval,
+) -> Result<FlowMassBreakdown, String> {
+    let mass_basis = flow.mass_basis.unwrap_or(MassBasis::Wet);
+    let mf = flow.moisture.as_ref().and_then(|m| m.fraction);
+    let (wet_mass, dry_mass, water_mass) = match mass_basis {
+        MassBasis::Wet => {
+            if let Some(m) = mf {
+                let dry = scale_interval(canonical, 1.0 - m)?;
+                let water = scale_interval(canonical, m)?;
+                (Some(canonical), Some(dry), Some(water))
+            } else {
+                (Some(canonical), None, None)
+            }
+        }
+        MassBasis::Dry => {
+            if let Some(m) = mf {
+                let inv = 1.0 / (1.0 - m);
+                let wet = scale_interval(canonical, inv)?;
+                let water = scale_interval(wet, m)?;
+                (Some(wet), Some(canonical), Some(water))
+            } else {
+                (None, Some(canonical), None)
+            }
+        }
+    };
+    Ok(FlowMassBreakdown {
+        flow_id: flow.id.clone(),
+        mass_basis,
+        wet_mass,
+        dry_mass,
+        water_mass,
+    })
+}
+
+fn element_contribution(
+    flow: &crate::Flow,
+    decomp: &FlowMassBreakdown,
     element: &str,
 ) -> Result<ElemContribution, String> {
     let Some(components) = &flow.components else {
@@ -636,10 +829,23 @@ fn element_contribution(
     let Some(comp) = components.iter().find(|c| c.element == element) else {
         return Ok(ElemContribution::Unknown);
     };
+    let comp_basis = comp.basis.unwrap_or(MassBasis::Wet);
+    let base_mass = match comp_basis {
+        MassBasis::Wet => decomp.wet_mass,
+        MassBasis::Dry => decomp.dry_mass,
+    };
+    let Some(base) = base_mass else {
+        // Unknown moisture makes wet<->dry conversion undefined.
+        return Ok(ElemContribution::Unknown);
+    };
+    let unit_scale = match comp.unit {
+        ComponentUnit::MassFraction => 1.0,
+        ComponentUnit::Ppm => 1e-6,
+    };
     match comp.status {
         Some(ComponentStatus::BelowDetection) => {
-            let lod = comp.detection_limit.unwrap_or(0.0);
-            let upper = canonical.upper * lod;
+            let lod = comp.detection_limit.unwrap_or(0.0) * unit_scale;
+            let upper = base.upper * lod;
             if !upper.is_finite() {
                 return Err("arithmetic overflow in elemental balance".into());
             }
@@ -654,17 +860,7 @@ fn element_contribution(
             let Some(f) = comp.fraction else {
                 return Ok(ElemContribution::Unknown);
             };
-            let interval = crate::Interval {
-                nominal: canonical.nominal * f,
-                lower: canonical.lower * f,
-                upper: canonical.upper * f,
-            };
-            if !interval.nominal.is_finite()
-                || !interval.lower.is_finite()
-                || !interval.upper.is_finite()
-            {
-                return Err("arithmetic overflow in elemental balance".into());
-            }
+            let interval = scale_interval(base, f * unit_scale)?;
             Ok(ElemContribution::Known(interval))
         }
     }
@@ -738,9 +934,22 @@ fn combine_physical(statuses: impl IntoIterator<Item = PhysicalStatus>) -> Physi
 pub(crate) fn evaluate(
     model: &Model,
     canonical_flows: &BTreeMap<String, crate::Interval>,
+    node_stocks: &BTreeMap<String, (crate::Interval, crate::Interval)>,
+    external_input: crate::Interval,
+    external_output: crate::Interval,
     order: &[String],
     mass_overall: crate::Verdict,
 ) -> Result<V2Audit, String> {
+    // 0. Decompose wet/dry/water mass per flow.
+    let mut breakdowns: BTreeMap<String, FlowMassBreakdown> = BTreeMap::new();
+    let mut has_any_moisture_or_basis = false;
+    for flow in &model.flows {
+        let canonical = canonical_flows[&flow.id];
+        if flow.moisture.is_some() || flow.mass_basis.is_some() {
+            has_any_moisture_or_basis = true;
+        }
+        breakdowns.insert(flow.id.clone(), decompose_flow_mass(flow, canonical)?);
+    }
     // 1. Collect all chemical elements mentioned across flows.
     let mut elements = BTreeSet::new();
     let mut has_any_unknown_component = false;
@@ -767,8 +976,8 @@ pub(crate) fn evaluate(
         let mut net_acc = ElemAccum::default();
 
         for flow in &model.flows {
-            let canonical = canonical_flows[&flow.id];
-            let contrib = element_contribution(flow, canonical, element)?;
+            let decomp = &breakdowns[&flow.id];
+            let contrib = element_contribution(flow, decomp, element)?;
             let apply_in = |acc: &mut ElemAccum, c: &ElemContribution| -> Result<(), String> {
                 acc.total_input_flows += 1;
                 match c {
@@ -941,6 +1150,86 @@ pub(crate) fn evaluate(
         RegulatoryStatus::Unknown
     };
 
+    // 5. Stock summary (if any node declares opening/closing stock).
+    let stock_summary = if !node_stocks.is_empty() {
+        let mut opening_total = crate::Interval::default();
+        let mut closing_total = crate::Interval::default();
+        let mut stock_nodes = Vec::new();
+        for (node_id, (op, cl)) in node_stocks {
+            opening_total = crate::Interval {
+                nominal: opening_total.nominal + op.nominal,
+                lower: opening_total.lower + op.lower,
+                upper: opening_total.upper + op.upper,
+            };
+            closing_total = crate::Interval {
+                nominal: closing_total.nominal + cl.nominal,
+                lower: closing_total.lower + cl.lower,
+                upper: closing_total.upper + cl.upper,
+            };
+            let net_change = crate::Interval {
+                nominal: cl.nominal - op.nominal,
+                lower: cl.lower - op.upper,
+                upper: cl.upper - op.lower,
+            };
+            stock_nodes.push(NodeStockSummary {
+                node_id: node_id.clone(),
+                opening: *op,
+                closing: *cl,
+                net_change,
+            });
+        }
+        let net_change = crate::Interval {
+            nominal: closing_total.nominal - opening_total.nominal,
+            lower: closing_total.lower - opening_total.upper,
+            upper: closing_total.upper - opening_total.lower,
+        };
+        Some(StockSummary {
+            opening_total,
+            closing_total,
+            net_change,
+            nodes: stock_nodes,
+        })
+    } else {
+        None
+    };
+
+    // 6. Explicit internal recirculation summary.
+    let mut recycle_flow_ids = Vec::new();
+    let mut internal_recycle_total = crate::Interval::default();
+    for flow in &model.flows {
+        if flow.recycle == Some(true) {
+            let iv = canonical_flows[&flow.id];
+            recycle_flow_ids.push(flow.id.clone());
+            internal_recycle_total = crate::Interval {
+                nominal: internal_recycle_total.nominal + iv.nominal,
+                lower: internal_recycle_total.lower + iv.lower,
+                upper: internal_recycle_total.upper + iv.upper,
+            };
+        }
+    }
+    let recycle_summary = if !recycle_flow_ids.is_empty() {
+        let internal_turnover_ratio = if external_input.nominal > 0.0 {
+            Some(internal_recycle_total.nominal / external_input.nominal)
+        } else {
+            None
+        };
+        Some(RecycleSummary {
+            recycle_flow_ids,
+            internal_recycle_total,
+            external_input_total: external_input,
+            external_output_total: external_output,
+            internal_turnover_ratio,
+        })
+    } else {
+        None
+    };
+
+    let flow_mass_breakdown = if has_any_moisture_or_basis {
+        breakdowns.into_values().collect()
+    } else {
+        Vec::new()
+    };
+
     Ok(V2Audit {
         axes: VerdictAxes {
             physical_consistency,
@@ -952,5 +1241,8 @@ pub(crate) fn evaluate(
         confirmed_mass_share,
         elemental_balances,
         conflicts,
+        flow_mass_breakdown,
+        stock_summary,
+        recycle_summary,
     })
 }

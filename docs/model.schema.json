@@ -61,6 +61,45 @@
                 "type": "null"
               }
             ]
+          },
+          "stock": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "opening",
+                  "closing",
+                  "unit"
+                ],
+                "properties": {
+                  "opening": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "closing": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "unit": {
+                    "type": "string"
+                  },
+                  "opening_uncertainty": {
+                    "type": "number",
+                    "minimum": 0,
+                    "default": 0
+                  },
+                  "closing_uncertainty": {
+                    "type": "number",
+                    "minimum": 0,
+                    "default": 0
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       }
@@ -310,7 +349,7 @@
                         {
                           "type": "number",
                           "minimum": 0,
-                          "maximum": 1
+                          "maximum": 1000000
                         },
                         {
                           "type": "null"
@@ -339,7 +378,20 @@
                         {
                           "type": "number",
                           "minimum": 0,
-                          "maximum": 1
+                          "maximum": 1000000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "basis": {
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "wet",
+                            "dry"
+                          ]
                         },
                         {
                           "type": "null"
@@ -543,6 +595,29 @@
                 "required": [
                   "source"
                 ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mass_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "wet",
+                  "dry"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recycle": {
+            "anyOf": [
+              {
+                "type": "boolean"
               },
               {
                 "type": "null"
