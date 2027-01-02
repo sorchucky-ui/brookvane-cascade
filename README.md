@@ -5,7 +5,7 @@
 [![CI](https://github.com/sorchucky-ui/brookvane-cascade/actions/workflows/ci.yml/badge.svg)](https://github.com/sorchucky-ui/brookvane-cascade/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Version 0.2.1** (schema v2 and profiles: unreleased, see [Changelog](CHANGELOG.md)) · [Русская документация](README.ru.md) · [Changelog](CHANGELOG.md)
+**Version 0.3.0** (schema v2, profiles, economics, FX, and executive UI — see [Changelog](CHANGELOG.md)) · [Русская документация](README.ru.md) · [Changelog](CHANGELOG.md)
 
 Provena Cascade is a small, auditable Rust tool for checking mass balances in
 circular-economy material-flow diagrams. Each process and stream is explicit;
@@ -264,7 +264,7 @@ reporting rules and sector-specific rules for that jurisdiction. Profiles store
 descriptions of regulations; this version still calculates only the existing
 mass balance.
 
-> Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.
+> Provena Cascade by Brookvane checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.
 
 ## Calculation
 
@@ -341,7 +341,7 @@ component/species accounting; public reference datasets with provenance.
 
 ## About the author
 
-Brookvane Cascade was created by Andrey Shevchenko, whose
+Provena Cascade by Brookvane was created by Andrey Shevchenko, whose
 [ORCID profile](https://orcid.org/0000-0002-3185-0249) describes his research and
 work on industrial waste valorization and the circular economy.
 

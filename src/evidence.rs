@@ -66,8 +66,10 @@ pub struct EvidenceCoverage {
     pub external_input_confirmed_share: f64,
     /// Confirmed (evidence-backed) share of external output mass.
     pub external_output_confirmed_share: f64,
-    /// Confirmed (evidence-backed) share across all flows.
+    /// Confirmed (`measured` or `contract`) share across all flows.
     pub all_flows_confirmed_share: f64,
+    /// Share of all flows that have any evidence metadata attached (including `assumed`/`derived`).
+    pub documented_flows_share: f64,
     /// Share of external input mass backed specifically by `measured` or `contract` status.
     pub external_input_measured_share: f64,
     /// External input mass grouped by DataStatus (no double counting of internal flows).
@@ -120,7 +122,7 @@ fn valid_hex_sha256(s: &str) -> bool {
     s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
-fn valid_iso_date(s: &str) -> bool {
+pub(crate) fn valid_iso_date(s: &str) -> bool {
     let bytes = s.as_bytes();
     if bytes.len() != 10 || bytes[4] != b'-' || bytes[7] != b'-' {
         return false;
@@ -275,6 +277,7 @@ pub(crate) fn compute_coverage_and_lineage(
     let mut ext_out_confirmed = 0.0;
     let mut all_total = 0.0;
     let mut all_confirmed = 0.0;
+    let mut all_documented = 0.0;
     let mut by_status: BTreeMap<String, f64> = BTreeMap::new();
     let mut unverified_flow_ids = Vec::new();
 
@@ -293,25 +296,27 @@ pub(crate) fn compute_coverage_and_lineage(
                 })
             })
             .unwrap_or(DataStatus::Unknown);
+        let is_confirmed = has_ev && status.is_confirmed();
 
         if has_ev {
+            all_documented += m;
+        }
+        if is_confirmed {
             all_confirmed += m;
         } else {
             unverified_flow_ids.push(flow.id.clone());
         }
         if flow.from.is_none() {
             ext_in_total += m;
-            if has_ev {
+            if is_confirmed {
                 ext_in_confirmed += m;
-            }
-            if status.is_confirmed() {
                 ext_in_measured += m;
             }
             *by_status.entry(status.as_str().into()).or_insert(0.0) += m;
         }
         if flow.to.is_none() {
             ext_out_total += m;
-            if has_ev {
+            if is_confirmed {
                 ext_out_confirmed += m;
             }
         }
@@ -322,6 +327,7 @@ pub(crate) fn compute_coverage_and_lineage(
         external_input_confirmed_share: ratio(ext_in_confirmed, ext_in_total),
         external_output_confirmed_share: ratio(ext_out_confirmed, ext_out_total),
         all_flows_confirmed_share: ratio(all_confirmed, all_total),
+        documented_flows_share: ratio(all_documented, all_total),
         external_input_measured_share: ratio(ext_in_measured, ext_in_total),
         external_input_by_status: by_status,
         unverified_flow_ids,

@@ -6,6 +6,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-02
+
+### Added
+
+- Schema v2 (`schema_version: 2`) with four independent verdict axes (`physical_consistency`, `data_quality`, `regulatory_applicability`, `economics`) and mandatory `not_a_legal_assessment: true`.
+- Wet/dry mass basis decomposition (`mass_basis`, `moisture`), node opening/closing stocks (`node.stock` with optional `components` for elemental accounting), and explicit internal recirculation (`recycle`).
+- Independent chemical elemental balances, oxide/phase conversion registry, and composition feasibility checks (`remaining_mass`).
+- Evidence registry with SHA-256 checksums, ISO date validation, calculation lineage, and structured descendant diffs (`diff_reports`).
+- Scenario economics (`compare_scenarios`, `Money` on `i128` micro-units, netback revenue, breakeven thresholds, CSV-injection-safe export).
+- Official CBR RF display-only FX conversion (`RU -> RUB`, `EN -> USD`, `ZH -> CNY`) without mutating base RUB amounts.
+- Standalone offline executive HTML dashboard in RustyFiles (GPUI/Zed) style with SVG Sankey, 5 KPI cards, 4 axes, evidence inspector, Ctrl+K palette, light/dark themes, and RU/EN/ZH localization.
+- Rebrand of user-facing UI, CLI v2 outputs, and documentation to **Provena Cascade by Brookvane**.
+
+### Fixed
+
+- `assumed` evidence status is no longer counted as confirmed (`measured`/`contract`) in `confirmed_mass_share`, `EvidenceCoverage`, or `DataQualityStatus::Complete`; added `documented_flows_share`.
+- `compare_scenarios` validates nonnegative costs, discounts, OPEX, and disposal savings, rejects `Sold` streams without `unit_price`, and rejects non-finite or negative `matrix_tonnes` / `payable_tonnes`.
+- 100% moisture on `dry` mass basis is rejected during validation regardless of flow quantity (preventing `0.0 * inf = NaN`).
+- Node stocks are accounted for in elemental balances (exact when `stock.components` is provided, or `Incomplete` on non-zero stock change without composition).
+- Exact `i128` formatting in `Money::format_millions`, bounded `decimals` in `format_money_for_language`, and ISO date validation in `FxRate::rub_per_unit`.
+- CSV formula neutralization handles leading whitespace before `=`, `+`, `-`, `@`; HTML report JSON escapes `<` as `\u003c`; UI `fmtNum` respects `kg/h` (`t/h`) and localizes EN/ZH base-currency and inspector labels.
+
+### Previously staged under Unreleased
+
 ### Added
 
 - Schema v2 with optional flow classifications, hazard data, waste codes, element
@@ -89,7 +113,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial open-source release: mass and mass-rate audit, interval uncertainty, text, JSON and CSV reports.
 
-[Unreleased]: https://github.com/sorchucky-ui/brookvane-cascade/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/sorchucky-ui/brookvane-cascade/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/sorchucky-ui/brookvane-cascade/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/sorchucky-ui/brookvane-cascade/releases/tag/v0.2.1
 [0.2.0]: https://github.com/sorchucky-ui/brookvane-cascade/releases/tag/v0.2.0
 [0.1.0]: https://github.com/sorchucky-ui/brookvane-cascade/commit/2d10048b18ccee000a7ef04d1cd3e79ecccc9b4a

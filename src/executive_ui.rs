@@ -13,7 +13,7 @@ const HTML_TEMPLATE: &str = include_str!("executive_ui.html");
 pub fn report_executive_html(report: &Report) -> Result<String, String> {
     let raw_json = serde_json::to_string(report).map_err(|e| e.to_string())?;
     let safe_json = raw_json
-        .replace("</", "<\\/")
+        .replace('<', "\\u003c")
         .replace('\u{2028}', "\\u2028")
         .replace('\u{2029}', "\\u2029");
     Ok(HTML_TEMPLATE.replace("__CASCADE_REPORT_JSON__", &safe_json))

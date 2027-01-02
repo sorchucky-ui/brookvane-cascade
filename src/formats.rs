@@ -221,7 +221,16 @@ fn graph(report: &Report, dot: bool) -> String {
         .collect();
     let mut s = String::new();
     if dot {
-        s.push_str("digraph brookvane_cascade {\n  rankdir=LR;\n  node [fontname=\"Helvetica\"];\n  edge [fontname=\"Helvetica\"];\n");
+        let graph_name = if report.v2_audit.is_some() {
+            "provena_cascade"
+        } else {
+            "brookvane_cascade"
+        };
+        writeln!(
+            &mut s,
+            "digraph {graph_name} {{\n  rankdir=LR;\n  node [fontname=\"Helvetica\"];\n  edge [fontname=\"Helvetica\"];"
+        )
+        .expect("write string");
     } else {
         s.push_str("flowchart LR\n");
         for (v, fill, stroke) in STYLES {
@@ -341,7 +350,12 @@ pub fn sanitize_csv_cell(value: &str) -> String {
     let dangerous = value
         .chars()
         .next()
-        .is_some_and(|c| matches!(c, '=' | '+' | '-' | '@' | '\t' | '\r'));
+        .is_some_and(|c| matches!(c, '\t' | '\r'))
+        || value
+            .trim_start()
+            .chars()
+            .next()
+            .is_some_and(|c| matches!(c, '=' | '+' | '-' | '@' | '\t' | '\r'));
     let guarded = if dangerous {
         format!("'{value}")
     } else {
