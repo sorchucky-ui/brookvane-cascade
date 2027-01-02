@@ -1,0 +1,100 @@
+{
+  "profile_format": 1,
+  "id": "precious",
+  "kind": "sector",
+  "name": "Precious metals",
+  "version": "2027.01.02.1",
+  "as_of": "2027-01-02",
+  "disclaimer": "Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
+  "flow_classes": [
+    "primary_material",
+    "secondary_material",
+    "product",
+    "loss",
+    "internal",
+    "recycling",
+    "storage"
+  ],
+  "regulations": [
+    {
+      "id": "intl-gri-306",
+      "title": "GRI 306: Waste 2020",
+      "citation": "GRI 306: Waste 2020",
+      "status": "voluntary",
+      "effective_date": "2022-01-01",
+      "summary": "Voluntary waste disclosure standard.",
+      "source_url": "https://www.globalreporting.org/publications/documents/english/gri-306-waste-2020/",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "waste_generated",
+        "waste_diverted",
+        "waste_disposed"
+      ],
+      "flow_classes": [
+        "preparation_for_reuse",
+        "recycling",
+        "other_recovery",
+        "energy_recovery",
+        "incineration",
+        "landfill",
+        "storage",
+        "loss",
+        "unknown_destination"
+      ]
+    },
+    {
+      "id": "intl-ifrs-s1-s2",
+      "title": "IFRS S1 and IFRS S2",
+      "citation": "IFRS S1; IFRS S2; ISSB amendments to IFRS S2 of 11.12.2025",
+      "status": "voluntary",
+      "effective_date": "2024-01-01",
+      "summary": "IFRS S1 and S2 apply from 01.01.2024; amendments to IFRS S2 apply to periods beginning on or after 01.01.2027.",
+      "source_url": "https://www.ifrs.org/news-and-events/news/2025/12/issb-issues-targeted-amendments-ifrs-s2/",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "sustainability_disclosure",
+        "climate_disclosure"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "product"
+      ],
+      "milestones": [
+        {
+          "date": "2027-01-01",
+          "description": "Amendments to IFRS S2 apply."
+        }
+      ]
+    }
+  ],
+  "regulation_refs": [
+    "ru-191n",
+    "ru-164n",
+    "ru-105n",
+    "cn-gold-silver",
+    "cn-gold-vat",
+    "cn-gold-industry-plan",
+    "eu-conflict-minerals-2017-821",
+    "us-sec-13p1",
+    "cn-export-licence-catalogue-2027"
+  ],
+  "metrics": [
+    "element_input",
+    "element_output",
+    "element_recovery",
+    "losses_to_slag_and_sludge",
+    "secondary_material_share",
+    "batch_traceability"
+  ],
+  "payment_rates": [],
+  "pending_regulatory": []
+}

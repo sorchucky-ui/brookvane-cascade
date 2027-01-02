@@ -1,0 +1,711 @@
+{
+  "profile_format": 1,
+  "id": "eu",
+  "kind": "jurisdiction",
+  "name": "European Union",
+  "version": "2027.01.02.1",
+  "as_of": "2027-01-02",
+  "disclaimer": "Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
+  "flow_classes": [],
+  "regulations": [
+    {
+      "id": "eu-csrd-2026-470",
+      "title": "Corporate sustainability reporting directive after Omnibus I",
+      "citation": "Directive (EU) 2026/470 of 24.02.2026",
+      "status": "in_force",
+      "effective_date": "2027-01-01",
+      "summary": "CSRD scope: more than 1000 employees and net turnover above EUR 450 million. Non-EU groups: EU turnover above EUR 450 million in each of the last two consecutive financial years, and a subsidiary with net turnover above EUR 200 million or, if there is no such subsidiary, a branch above EUR 200 million (Article 2(13)). Transposition by 19.03.2027.",
+      "source_url": "https://eur-lex.europa.eu/eli/dir/2026/470/oj",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "employee_count",
+        "net_turnover",
+        "eu_turnover",
+        "sustainability_report"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "preparation_for_reuse",
+        "recycling",
+        "other_recovery",
+        "energy_recovery",
+        "incineration",
+        "landfill",
+        "storage",
+        "loss",
+        "unknown_destination",
+        "product"
+      ],
+      "milestones": [
+        {
+          "date": "2027-03-19",
+          "description": "CSRD transposition deadline."
+        }
+      ]
+    },
+    {
+      "id": "eu-csddd-2026-470",
+      "title": "Corporate sustainability due diligence",
+      "citation": "Directive (EU) 2026/470, CSDDD provisions",
+      "status": "adopted_not_yet_applicable",
+      "effective_date": "2029-07-26",
+      "summary": "More than 5000 employees and more than EUR 1.5 billion turnover. Transposition by 26.07.2028; national measures apply from 26.07.2029; Article 16 measures from financial years starting 01.01.2030.",
+      "source_url": "https://eur-lex.europa.eu/eli/dir/2026/470/oj",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "employee_count",
+        "net_turnover",
+        "supply_chain_due_diligence"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "product"
+      ]
+    },
+    {
+      "id": "eu-vs-2026-1560",
+      "title": "Voluntary sustainability reporting standard",
+      "citation": "Commission Delegated Regulation (EU) 2026/1560",
+      "status": "voluntary",
+      "effective_date": null,
+      "summary": "Voluntary standard for companies outside CSRD.",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_del/2026/1560/oj",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "sustainability_report"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "preparation_for_reuse",
+        "recycling",
+        "other_recovery",
+        "energy_recovery",
+        "incineration",
+        "landfill",
+        "storage",
+        "loss",
+        "unknown_destination"
+      ]
+    },
+    {
+      "id": "eu-esrs-2026-1563",
+      "title": "Revised European Sustainability Reporting Standards, ESRS E5",
+      "citation": "Commission Delegated Regulation (EU) 2026/1563 of 03.07.2026; ESRS E5-4 and E5-5",
+      "status": "in_force",
+      "effective_date": "2027-01-01",
+      "summary": "Mandatory for financial years starting 01.01.2027; three transitional options for FY 2026. E5-5 paragraph 16(b): total mass. 16(c) diverted and 16(d) disposal: percentages by hazardous/non-hazardous and operation. 16(e): percentage with unknown destination, without double breakdown. Paragraph 17: radioactive waste under Article 3(7) of Directive 2011/70/Euratom. AR 5: report mass as is; conversion to dry mass is prohibited.",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_del/2026/1563/oj",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "key_materials_mass",
+        "critical_and_strategic_raw_materials",
+        "secondary_resources",
+        "waste_total_mass_as_is",
+        "diverted_share_by_hazard_and_operation",
+        "disposal_share_by_hazard_and_operation",
+        "unknown_destination_share",
+        "radioactive_waste"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "preparation_for_reuse",
+        "recycling",
+        "other_recovery",
+        "energy_recovery",
+        "incineration",
+        "landfill",
+        "unknown_destination",
+        "product"
+      ]
+    },
+    {
+      "id": "eu-taxonomy-2026-73",
+      "title": "Simplification of EU Taxonomy disclosures",
+      "citation": "Commission Delegated Regulation (EU) 2026/73 of 04.07.2025",
+      "status": "in_force",
+      "effective_date": "2026-01-01",
+      "summary": "In force since 28.01.2026. Previous rules could be used only for FY 2025.",
+      "source_url": "https://eur-lex.europa.eu/eli/reg_del/2026/73/oj",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "taxonomy_eligible_activity",
+        "taxonomy_aligned_activity"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "recycling"
+      ]
+    },
+    {
+      "id": "eu-batteries-2023-1542",
+      "title": "Batteries and waste batteries",
+      "citation": "Regulation (EU) 2023/1542, as amended by Regulation (EU) 2026/2810",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Article 13(1)-(2): labelling from 18.08.2026 or 18 months after the implementing act, whichever is later. From 18.02.2027: battery passport for LMT, industrial batteries above 2 kWh and EV batteries; QR code for all batteries. Recycled content declaration from 18.08.2028 or 24 months after the relevant delegated act, whichever is later. Regulation (EU) 2026/2810 adds digitalisation and common specifications. Delegated Regulation (EU) 2026/1770 sets derogations on removability and replaceability of portable batteries.",
+      "source_url": "https://eur-lex.europa.eu/eli/reg/2023/1542/oj",
+      "additional_sources": [
+        "https://eur-lex.europa.eu/eli/reg/2026/2810/oj",
+        "https://eur-lex.europa.eu/eli/reg/2026/1770/oj"
+      ],
+      "source_provenance": [
+        "verification-final",
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "battery_category",
+        "battery_capacity",
+        "battery_labelling",
+        "battery_passport",
+        "recycled_cobalt_share",
+        "recycled_lead_share",
+        "recycled_lithium_share",
+        "recycled_nickel_share"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "product",
+        "recycling",
+        "preparation_for_reuse"
+      ],
+      "milestones": [
+        {
+          "date": "2027-02-18",
+          "description": "Battery passport for specified categories; QR code for all batteries."
+        },
+        {
+          "date": "2028-08-18",
+          "description": "Earliest date for recycled content declaration."
+        },
+        {
+          "date": "2031-08-18",
+          "description": "Minimum recycled content: Co 16%, Pb 85%, Li 6%, Ni 6%."
+        },
+        {
+          "date": "2036-08-18",
+          "description": "Minimum recycled content: Co 26%, Pb 85%, Li 12%, Ni 15%."
+        }
+      ]
+    },
+    {
+      "id": "eu-batteries-due-diligence",
+      "title": "Battery due diligence",
+      "citation": "Regulation (EU) 2023/1542; Regulation (EU) 2025/1561; Regulation (EU) 2026/2835 of 16.12.2026",
+      "status": "adopted_not_yet_applicable",
+      "effective_date": "2027-08-18",
+      "summary": "Due diligence postponed to 18.08.2027 by Regulation (EU) 2025/1561. Regulation (EU) 2026/2835 enters into force on 18.01.2027: operators with net turnover below EUR 200 million in the financial year preceding the last financial year are exempt if they do not belong to a group with consolidated net turnover of EUR 200 million or more in the same period. First Article 52(3) report by 18.08.2028, then at least every five years and without delay after a substantial change; integration into CSRD reporting allowed by Article 52(3a).",
+      "source_url": "https://eur-lex.europa.eu/eli/reg/2026/2835/oj",
+      "additional_sources": [
+        "https://eur-lex.europa.eu/eli/reg/2025/1561/oj"
+      ],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "net_turnover",
+        "group_net_turnover",
+        "battery_due_diligence_report"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "product"
+      ],
+      "milestones": [
+        {
+          "date": "2027-01-18",
+          "description": "Regulation (EU) 2026/2835 enters into force."
+        },
+        {
+          "date": "2028-08-18",
+          "description": "First battery due diligence report."
+        }
+      ]
+    },
+    {
+      "id": "eu-black-mass-2025-934",
+      "title": "Classification of waste batteries and black mass",
+      "citation": "Commission Delegated Decision (EU) 2025/934; Corrigendum OJ L 2025/90657 of 19.08.2025",
+      "status": "in_force",
+      "effective_date": "2026-12-09",
+      "summary": "Applies from 09.12.2026 as corrected. Restrictions on exporting hazardous waste outside the OECD arise from Regulation (EU) 2024/1157.",
+      "source_url": "https://eur-lex.europa.eu/eli/dec_del/2025/934/corrigendum/2025-08-19/oj",
+      "additional_sources": [
+        "https://eur-lex.europa.eu/eli/dec_del/2025/934/oj"
+      ],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "waste_classification_code",
+        "hazard_category",
+        "battery_waste_mass",
+        "black_mass"
+      ],
+      "flow_classes": [
+        "secondary_material",
+        "recycling",
+        "storage",
+        "landfill"
+      ]
+    },
+    {
+      "id": "eu-elv-2026-1738",
+      "title": "Circularity and end-of-life vehicles",
+      "citation": "Regulation (EU) 2026/1738",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Circularity requirements and end-of-life vehicles; published 24.07.2026; amends Regulation (EU) 2023/1542.",
+      "source_url": "https://eur-lex.europa.eu/eli/reg/2026/1738/oj",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "end_of_life_vehicle_mass",
+        "recovered_material_mass"
+      ],
+      "flow_classes": [
+        "secondary_material",
+        "preparation_for_reuse",
+        "recycling",
+        "other_recovery",
+        "product"
+      ]
+    },
+    {
+      "id": "eu-wsr-2024-1157",
+      "title": "Waste shipments",
+      "citation": "Regulation (EU) 2024/1157",
+      "status": "in_force",
+      "effective_date": "2026-05-21",
+      "summary": "General application from 21.05.2026. Article 39(1)(d): ban on exporting plastic waste to non-OECD countries from 21.11.2026. Articles 40, 46 and 47: export of non-hazardous waste for recovery and facility audits from 21.05.2027.",
+      "source_url": "https://eur-lex.europa.eu/eli/reg/2024/1157/oj",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "shipped_waste_mass",
+        "waste_classification_code",
+        "destination_country",
+        "recovery_facility_audit"
+      ],
+      "flow_classes": [
+        "preparation_for_reuse",
+        "recycling",
+        "other_recovery",
+        "energy_recovery",
+        "incineration",
+        "landfill",
+        "storage",
+        "secondary_material"
+      ],
+      "milestones": [
+        {
+          "date": "2027-05-21",
+          "description": "Rules for exporting non-hazardous waste for recovery and facility audits apply."
+        }
+      ]
+    },
+    {
+      "id": "eu-ied-2024-1785",
+      "title": "Industrial emissions, revised directive",
+      "citation": "Directive (EU) 2024/1785",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Transposition deadline 01.07.2026. Covers mining and large battery production installations; mandatory environmental management systems.",
+      "source_url": "https://eur-lex.europa.eu/eli/dir/2024/1785/oj",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "environmental_management_system",
+        "industrial_emissions",
+        "facility_activity"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "product",
+        "loss"
+      ]
+    },
+    {
+      "id": "eu-cbam-2025-2083",
+      "title": "Carbon border adjustment mechanism",
+      "citation": "Regulation (EU) 2023/956, as amended by Regulation (EU) 2025/2083",
+      "status": "in_force",
+      "effective_date": "2026-01-01",
+      "summary": "Article 2a: cumulative annual threshold of 50 t net per importer only for iron and steel, aluminium, fertilisers and cement; not electricity or hydrogen. Above the threshold, obligations cover all embedded emissions for the year. Certificate sales from 01.02.2027. Article 22(2): quarterly minimum certificate holding reduced from 80% to 50% from 2027.",
+      "source_url": "https://eur-lex.europa.eu/eli/reg/2025/2083/oj",
+      "additional_sources": [
+        "https://eur-lex.europa.eu/eli/reg/2023/956/oj"
+      ],
+      "source_provenance": [
+        "verification-final",
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "imported_goods_category",
+        "imported_net_mass",
+        "embedded_emissions",
+        "cbam_certificates"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "product"
+      ],
+      "milestones": [
+        {
+          "date": "2027-02-01",
+          "description": "CBAM certificate sales begin."
+        }
+      ]
+    },
+    {
+      "id": "eu-espr-2024-1781",
+      "title": "Ecodesign for sustainable products",
+      "citation": "Regulation (EU) 2024/1781; Implementing Regulation (EU) 2026/1778",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Article 79(1) repealed Directive 2009/125/EC from 18.07.2024, with transitional provisions until 31.12.2026 and 31.12.2030; existing implementing measures remain until repealed or replaced. Article 25: destruction ban for unsold clothing and footwear for large companies from 19.07.2026 and medium-sized companies from 19.07.2030.",
+      "source_url": "https://eur-lex.europa.eu/eli/reg/2024/1781/oj",
+      "additional_sources": [
+        "https://eur-lex.europa.eu/eli/reg_impl/2026/1778/oj"
+      ],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "digital_product_passport",
+        "unsold_products_destroyed"
+      ],
+      "flow_classes": [
+        "product",
+        "incineration",
+        "landfill",
+        "secondary_material",
+        "other_recovery"
+      ],
+      "milestones": [
+        {
+          "date": "2030-07-19",
+          "description": "Destruction ban extends to medium-sized companies."
+        },
+        {
+          "date": "2030-12-31",
+          "description": "End of remaining transitional application under Article 79(1)."
+        }
+      ]
+    },
+    {
+      "id": "eu-cpr-2024-3110",
+      "title": "Construction products",
+      "citation": "Regulation (EU) 2024/3110",
+      "status": "in_force",
+      "effective_date": "2026-01-08",
+      "summary": "Construction products and construction digital product passport.",
+      "source_url": "https://eur-lex.europa.eu/eli/reg/2024/3110/oj",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "construction_product_information",
+        "digital_product_passport"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "product",
+        "recycling"
+      ]
+    },
+    {
+      "id": "eu-ppwr-2025-40",
+      "title": "Packaging and packaging waste",
+      "citation": "Regulation (EU) 2025/40",
+      "status": "in_force",
+      "effective_date": "2026-08-12",
+      "summary": "Food-contact packaging: PFAS limits of 25 ppb for an individual PFAS, 250 ppb for the sum of targeted PFAS and 50 ppm for PFAS overall, including polymeric PFAS. If total fluorine exceeds 50 mg/kg, supporting documentation must be provided.",
+      "source_url": "https://eur-lex.europa.eu/eli/reg/2025/40/oj",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "packaging_mass",
+        "packaging_material",
+        "pfas_concentration",
+        "total_fluorine"
+      ],
+      "flow_classes": [
+        "product",
+        "primary_material",
+        "secondary_material",
+        "recycling",
+        "preparation_for_reuse"
+      ]
+    },
+    {
+      "id": "eu-ppwr-2026-2859",
+      "title": "Partial suspension of packaging authorised representative requirement",
+      "citation": "Regulation (EU) 2026/2859 of 18.12.2026, Article 1",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Suspends Article 45(3) of Regulation (EU) 2025/40 until 01.01.2032 for EU producers under Article 3(1)(15)(c)/(d) placing less than 1 t of packaging per calendar year in each other Member State.",
+      "source_url": "https://eur-lex.europa.eu/eli/reg/2026/2859/oj",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "packaging_mass_by_member_state",
+        "producer_category"
+      ],
+      "flow_classes": [
+        "product"
+      ],
+      "valid_until": "2032-01-01"
+    },
+    {
+      "id": "eu-crma-2024-1252",
+      "title": "Critical raw materials act",
+      "citation": "Regulation (EU) 2024/1252",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "2030 benchmarks apply to the EU as a whole: extraction 10%, processing 40%, recycling 25%, no more than 65% from one third country. Article 24 applies only to listed strategic sectors. Article 27 concerns extractive waste.",
+      "source_url": "https://eur-lex.europa.eu/eli/reg/2024/1252/oj",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "critical_raw_material_mass",
+        "extractive_waste_recovery_potential",
+        "supply_chain_risk_assessment"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "recycling",
+        "storage",
+        "product"
+      ],
+      "milestones": [
+        {
+          "date": "2026-05-24",
+          "description": "Article 27: geochemical information."
+        },
+        {
+          "date": "2026-11-24",
+          "description": "Article 27: operator studies and creation of database."
+        },
+        {
+          "date": "2027-03-24",
+          "description": "Article 27: detailed sampling."
+        },
+        {
+          "date": "2027-05-24",
+          "description": "Article 27: database population."
+        },
+        {
+          "date": "2027-11-24",
+          "description": "Article 27: Member State measures."
+        }
+      ]
+    },
+    {
+      "id": "eu-conflict-minerals-2017-821",
+      "title": "Conflict minerals",
+      "citation": "Regulation (EU) 2017/821",
+      "status": "in_force",
+      "effective_date": "2021-01-01",
+      "summary": "Mandatory regulation on conflict minerals.",
+      "source_url": "https://eur-lex.europa.eu/eli/reg/2017/821/oj",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "mineral_origin",
+        "supply_chain_due_diligence",
+        "imported_mass"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "product"
+      ]
+    },
+    {
+      "id": "eu-wfd-2008-98",
+      "title": "Waste Framework Directive and its 2025 amendment",
+      "citation": "Directive 2008/98/EC; Directive (EU) 2025/1892",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Waste hierarchy. Municipal waste targets: 55% by 2025, 60% by 2030, 65% by 2035. Extended producer responsibility for textiles by 17.04.2028 at the latest.",
+      "source_url": "https://eur-lex.europa.eu/eli/dir/2008/98/oj",
+      "additional_sources": [
+        "https://eur-lex.europa.eu/eli/dir/2025/1892/oj"
+      ],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "waste_generated",
+        "waste_recycled",
+        "municipal_waste_recycling_rate",
+        "textile_epr"
+      ],
+      "flow_classes": [
+        "preparation_for_reuse",
+        "recycling",
+        "other_recovery",
+        "energy_recovery",
+        "incineration",
+        "landfill"
+      ],
+      "milestones": [
+        {
+          "date": "2028-04-17",
+          "description": "Extended producer responsibility for textiles at the latest."
+        }
+      ]
+    },
+    {
+      "id": "eu-extractive-waste-2006-21",
+      "title": "Management of waste from extractive industries",
+      "citation": "Directive 2006/21/EC",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Extractive waste management plan and Category A facilities. A revision of the directive is under watch.",
+      "source_url": "https://eur-lex.europa.eu/eli/dir/2006/21/oj",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "extractive_waste_management_plan",
+        "facility_category",
+        "tailings_mass"
+      ],
+      "flow_classes": [
+        "storage",
+        "backfill",
+        "landfill",
+        "loss"
+      ]
+    },
+    {
+      "id": "eu-weee-2012-19",
+      "title": "Waste electrical and electronic equipment",
+      "citation": "Directive 2012/19/EU",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Recycling targets by category from 55% to 80%; recovery targets up to 85%. Collection targets: 65% of the average weight of equipment placed on the market in the three preceding years, or 85% of WEEE generated. A revision of the directive is under watch.",
+      "source_url": "https://eur-lex.europa.eu/eli/dir/2012/19/oj",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "weee_collected_mass",
+        "weee_collection_rate",
+        "weee_recycling_rate",
+        "weee_recovery_rate"
+      ],
+      "flow_classes": [
+        "product",
+        "recycling",
+        "other_recovery",
+        "preparation_for_reuse"
+      ]
+    }
+  ],
+  "regulation_refs": [],
+  "metrics": [],
+  "payment_rates": [
+    {
+      "id": "eu-packaging-epr-fee",
+      "title": "Packaging extended producer responsibility contribution",
+      "regulation": "eu-ppwr-2025-40",
+      "basis": "mass",
+      "currency": null,
+      "value": null,
+      "source_url": "https://eur-lex.europa.eu/eli/reg/2025/40/oj",
+      "source_date": null
+    },
+    {
+      "id": "eu-cbam-certificate",
+      "title": "CBAM certificate price",
+      "regulation": "eu-cbam-2025-2083",
+      "basis": "emissions",
+      "currency": "EUR",
+      "value": null,
+      "source_url": "https://eur-lex.europa.eu/eli/reg/2025/2083/oj",
+      "source_date": null
+    }
+  ],
+  "pending_regulatory": [
+    {
+      "id": "eu-watch-taxonomy-2026",
+      "title": "Scrutiny and Official Journal publication of two Taxonomy acts of 26.11.2026 amending 2021/2139 and 2023/2486",
+      "date": null,
+      "status": "pending_scrutiny",
+      "source_url": "https://finance.ec.europa.eu/regulation-and-supervision/financial-services-legislation/implementing-and-delegated-acts/taxonomy-regulation_en"
+    },
+    {
+      "id": "eu-watch-espr-extractive-weee-cbam",
+      "title": "ESPR delegated act on iron and steel; revision of Directives 2006/21/EC and 2012/19/EU (WEEE); possible CBAM extension (not confirmed)",
+      "date": null,
+      "status": "draft",
+      "source_url": null
+    }
+  ]
+}

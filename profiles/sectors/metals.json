@@ -1,0 +1,40 @@
+{
+  "profile_format": 1,
+  "id": "metals",
+  "kind": "sector",
+  "name": "Metallurgy",
+  "version": "2027.01.02.1",
+  "as_of": "2027-01-02",
+  "disclaimer": "Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
+  "flow_classes": [
+    "primary_material",
+    "secondary_material",
+    "product",
+    "recycling",
+    "other_recovery",
+    "loss",
+    "landfill",
+    "storage"
+  ],
+  "regulations": [],
+  "regulation_refs": [
+    "ru-pp-1587",
+    "ru-2330-r",
+    "cn-environmental-protection-tax",
+    "eu-cbam-2025-2083",
+    "eu-elv-2026-1738",
+    "eu-ied-2024-1785",
+    "us-doe-critical-materials",
+    "us-obbba",
+    "us-tri",
+    "us-bevill-exclusion"
+  ],
+  "metrics": [
+    "scrap_input_share",
+    "slag_use_share",
+    "metal_recovery",
+    "embedded_emissions"
+  ],
+  "payment_rates": [],
+  "pending_regulatory": []
+}

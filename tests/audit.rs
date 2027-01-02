@@ -139,7 +139,7 @@ fn rejects_invalid_ids_and_unknown_json_fields() {
 #[test]
 fn invalid_schema_and_tolerance_rejected() {
     let mut m = synthetic();
-    m["schema_version"] = json!(2);
+    m["schema_version"] = json!(3);
     assert!(check(&m).unwrap_err().contains("schema_version"));
     let mut m = synthetic();
     m["tolerance"] = json!(-1);

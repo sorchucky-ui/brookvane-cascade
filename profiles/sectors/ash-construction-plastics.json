@@ -1,0 +1,51 @@
+{
+  "profile_format": 1,
+  "id": "ash-construction-plastics",
+  "kind": "sector",
+  "name": "Ash and slag, construction waste and plastics",
+  "version": "2027.01.02.1",
+  "as_of": "2027-01-02",
+  "disclaimer": "Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
+  "flow_classes": [
+    "secondary_material",
+    "preparation_for_reuse",
+    "recycling",
+    "other_recovery",
+    "energy_recovery",
+    "incineration",
+    "landfill",
+    "storage",
+    "backfill",
+    "product"
+  ],
+  "regulations": [],
+  "regulation_refs": [
+    "ru-343-fz",
+    "ru-1557-r",
+    "ru-epr-packaging",
+    "ru-1589-r",
+    "ru-89-fz-17-1",
+    "cn-state-council-854",
+    "cn-environmental-protection-tax",
+    "eu-ppwr-2025-40",
+    "eu-ppwr-2026-2859",
+    "eu-wsr-2024-1157",
+    "eu-cpr-2024-3110",
+    "eu-cbam-2025-2083",
+    "us-ccr",
+    "us-state-packaging-epr",
+    "us-tsca-pfas",
+    "us-ftc-green-guides",
+    "eu-wfd-2008-98"
+  ],
+  "metrics": [
+    "ash_slag_generated",
+    "ash_slag_used",
+    "construction_waste_mass",
+    "packaging_mass_by_material",
+    "secondary_material_share",
+    "plastic_recycling_rate"
+  ],
+  "payment_rates": [],
+  "pending_regulatory": []
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": 2,
+  "basis": "mass",
+  "tolerance": 0.1,
+  "nodes": [
+    {
+      "id": "recover",
+      "kind": "process"
+    }
+  ],
+  "flows": [
+    {
+      "id": "feed",
+      "from": null,
+      "to": "recover",
+      "quantity": 1,
+      "unit": "t",
+      "class": "primary_material",
+      "hazard": "unknown",
+      "codes": {
+        "ru_fkko": null,
+        "eu_low": null,
+        "cn_code": null
+      },
+      "components": [
+        {
+          "element": "Au",
+          "fraction": 1.2e-05,
+          "unit": "mass_fraction"
+        }
+      ],
+      "radioactivity": {
+        "u_bq_g": null,
+        "th_bq_g": null
+      },
+      "moisture": {
+        "fraction": 0.08,
+        "basis": "wet_mass"
+      },
+      "evidence": {
+        "source": "synthetic",
+        "ref": "example-ticket-1"
+      }
+    },
+    {
+      "id": "product",
+      "from": "recover",
+      "to": null,
+      "quantity": 900,
+      "unit": "kg",
+      "class": "product",
+      "hazard": "non_hazardous",
+      "components": [
+        {
+          "element": "Au",
+          "fraction": null,
+          "unit": "mass_fraction",
+          "status": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "residual",
+      "from": "recover",
+      "to": null,
+      "quantity": 100,
+      "unit": "kg",
+      "class": "storage",
+      "hazard": {
+        "category": "non_hazardous",
+        "national_codes": {
+          "ru": "V"
+        }
+      }
+    }
+  ],
+  "facilities": [
+    {
+      "id": "tsf-1",
+      "kind": "tailings_storage",
+      "consequence_class": null,
+      "node": "recover"
+    }
+  ],
+  "profiles": {
+    "jurisdictions": [
+      "eu"
+    ],
+    "sectors": [
+      "mining"
+    ]
+  }
+}

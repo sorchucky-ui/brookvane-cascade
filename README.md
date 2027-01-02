@@ -3,7 +3,7 @@
 [![CI](https://github.com/sorchucky-ui/brookvane-cascade/actions/workflows/ci.yml/badge.svg)](https://github.com/sorchucky-ui/brookvane-cascade/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Version 0.2.1** · [Русская документация](README.ru.md) · [Changelog](CHANGELOG.md)
+**Version 0.2.1** (schema v2 and profiles: unreleased, see [Changelog](CHANGELOG.md)) · [Русская документация](README.ru.md) · [Changelog](CHANGELOG.md)
 
 Brookvane Cascade is a small, auditable Rust tool for checking mass balances in
 circular-economy material-flow diagrams. Each process and stream is explicit;
@@ -184,8 +184,9 @@ brookvane-cascade convert examples/synthetic.csv --input csv --basis mass --tole
 The input format defaults to JSON regardless of file extension.
 CSV input requires an explicit basis and tolerance.
 
-## Model contract (schema v1)
+## Model contract (base rules for v1 and v2)
 
+The rules below apply to schema v1 and schema v2 files.
 
 - One basis per file: `mass` represents a single common accounting period or
   batch (canonical unit **kg**); `mass_rate` represents a common steady-state
@@ -217,6 +218,51 @@ CSV input requires an explicit basis and tolerance.
 - A machine-readable schema is available at `docs/model.schema.json`.
   Graph integrity, cross-references, and uncertainty arithmetic are validated
   by the CLI, not solely by the JSON Schema.
+
+## Schema v2 and regulatory profiles
+
+Set `"schema_version": 2` to add optional flow metadata: `class`, `hazard`,
+`codes`, `components`, `radioactivity`, `moisture` and `evidence`, plus node
+kinds, `facilities` and `profiles`. See
+[the synthetic v2 example](examples/synthetic-v2.json).
+All new fields are optional. A missing or null value means unspecified; unknown
+element content is not treated as zero. Moisture is stored separately: quantities
+remain as-is masses, as required for ESRS E5 (AR 5).
+
+Schema v1 files keep their previous reports and exit codes. No jurisdiction is
+inferred from a file.
+`convert <model> --to-schema 2` changes only the schema version.
+
+```sh
+brookvane-cascade profiles list
+brookvane-cascade profiles show --jurisdiction eu --sector mining
+brookvane-cascade audit examples/synthetic-v2.json --jurisdiction eu --sector mining
+brookvane-cascade convert examples/synthetic.json --to-schema 2 --output model-v2.json
+brookvane-cascade schema --schema 2
+```
+
+Embedded versioned profiles cover Russia, China, the EU, the United States and
+a generic mode without regulations, plus six sectors: mining, precious metals,
+rare earth and critical raw materials, metallurgy, batteries and electronics,
+and ash/slag, construction waste and plastics
+([profile data](profiles/README.md)). The snapshot date is 2027-01-02.
+The Russian profile is the first one scheduled for in-depth verification; the China,
+EU and United States profiles are marked as preliminary verification.
+The international voluntary standards GRI 306 and IFRS S1/S2 are listed for every
+jurisdiction except `generic` and for every sector.
+Each regulation has a status and a source link. Payment rate entries contain no
+default values.
+
+With `audit` or `validate`, explicit profile options write the list of
+regulations to standard error and leave standard output and the balance exit
+code unchanged. The `profiles` field in a schema v2 file is validated and kept as
+model metadata, but it does not activate regulation output in `audit` or `validate`
+without explicit `--jurisdiction` or `--sector` options. Combined jurisdiction and sector selections list general
+reporting rules and sector-specific rules for that jurisdiction. Profiles store
+descriptions of regulations; this version still calculates only the existing
+mass balance.
+
+> Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.
 
 ## Calculation
 

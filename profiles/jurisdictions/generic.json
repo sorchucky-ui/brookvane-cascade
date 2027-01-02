@@ -1,0 +1,26 @@
+{
+  "profile_format": 1,
+  "id": "generic",
+  "kind": "jurisdiction",
+  "name": "Generic material balance",
+  "version": "2027.01.02",
+  "as_of": "2027-01-02",
+  "disclaimer": "Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
+  "flow_classes": [],
+  "regulations": [],
+  "regulation_refs": [],
+  "metrics": [],
+  "payment_rates": [
+    {
+      "id": "generic-disposal-fee",
+      "title": "Disposal fee",
+      "regulation": null,
+      "basis": "mass",
+      "currency": null,
+      "value": null,
+      "source_url": null,
+      "source_date": null
+    }
+  ],
+  "pending_regulatory": []
+}

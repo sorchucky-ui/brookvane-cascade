@@ -28,6 +28,18 @@ def main():
         for error in validator.iter_errors(json.loads(path.read_text(encoding="utf-8"))):
             errors.append(f"{path.name}: {error.message}")
 
+    for version in (1, 2):
+        versioned = json.loads(
+            (ROOT / f"docs/model.v{version}.schema.json").read_text(encoding="utf-8")
+        )
+        Draft202012Validator.check_schema(versioned)
+        version_validator = Draft202012Validator(versioned)
+        for path in sorted((ROOT / "examples").glob("*.json")):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if data.get("schema_version") == version:
+                for error in version_validator.iter_errors(data):
+                    errors.append(f"{path.name} (v{version}): {error.message}")
+
     pattern = re.compile(
         r"<!-- output: (.*?) -->\n" + FENCE + r"text\n(.*?)" + FENCE, re.S
     )
