@@ -180,6 +180,8 @@ pub fn parse_csv(input: &str, basis: Basis, tolerance: f64) -> Result<Model, Str
             radioactivity: None,
             moisture: None,
             evidence: None,
+            mass_basis: None,
+            recycle: None,
         });
     }
     Ok(Model {
@@ -189,7 +191,11 @@ pub fn parse_csv(input: &str, basis: Basis, tolerance: f64) -> Result<Model, Str
         relative_tolerance: 0.0,
         nodes: nodes
             .into_iter()
-            .map(|id| Node { id, kind: None })
+            .map(|id| Node {
+                id,
+                kind: None,
+                stock: None,
+            })
             .collect(),
         facilities: None,
         profiles: None,
