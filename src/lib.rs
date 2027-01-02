@@ -4,6 +4,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
+pub mod economics;
 pub mod elements;
 pub mod evidence;
 mod formats;
@@ -11,8 +12,8 @@ pub mod profiles;
 pub mod sha256;
 pub mod v2;
 pub use formats::{
-    parse_csv, report_dot, report_flows_csv, report_mermaid, MODEL_SCHEMA, MODEL_SCHEMA_V1,
-    MODEL_SCHEMA_V2,
+    parse_csv, report_dot, report_economics_csv, report_flows_csv, report_mermaid,
+    sanitize_csv_cell, MODEL_SCHEMA, MODEL_SCHEMA_V1, MODEL_SCHEMA_V2,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
