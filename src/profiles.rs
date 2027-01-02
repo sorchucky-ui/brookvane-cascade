@@ -412,7 +412,9 @@ pub struct Selection {
 /// all regulations linked to those sectors are listed. With both, each selected
 /// jurisdiction's regulations linked to the selected sectors are listed together
 /// with general reporting regulations of that jurisdiction; sector-owned
-/// international standards are included as well.
+/// international standards are included as well. The shared international
+/// voluntary standards (GRI 306, IFRS S1/S2) are listed for every jurisdiction
+/// except `generic` and for every sector.
 pub fn select(jurisdictions: &[String], sectors: &[String]) -> Result<Selection, String> {
     if jurisdictions.is_empty() && sectors.is_empty() {
         return Err("select at least one --jurisdiction or --sector".into());
@@ -514,8 +516,24 @@ pub fn select(jurisdictions: &[String], sectors: &[String]) -> Result<Selection,
             }
         }
     }
+    // International voluntary standards shared by every jurisdiction and sector.
+    let shared_layer = !selected_j.iter().any(|p| p.profile.id == "generic")
+        && (!selected_j.is_empty() || !selected_s.is_empty());
+    if shared_layer {
+        for owner in &all {
+            for r in &owner.profile.regulations {
+                if SHARED_INTERNATIONAL_STANDARDS.contains(&r.id.as_str()) {
+                    push(owner, r);
+                }
+            }
+        }
+    }
     Ok(result)
 }
+
+/// International voluntary standards listed for every jurisdiction except
+/// `generic` and for every sector, whichever profile stores them.
+const SHARED_INTERNATIONAL_STANDARDS: &[&str] = &["intl-gri-306", "intl-ifrs-s1-s2"];
 
 /// Cross-industry reporting regulations remain listed when a sector is selected.
 fn is_general(id: &str) -> bool {

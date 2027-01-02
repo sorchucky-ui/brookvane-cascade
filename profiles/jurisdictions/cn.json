@@ -3,7 +3,7 @@
   "id": "cn",
   "kind": "jurisdiction",
   "name": "China",
-  "version": "2027.01.02",
+  "version": "2027.01.02.1",
   "as_of": "2027-01-02",
   "disclaimer": "Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
   "flow_classes": [],
@@ -14,7 +14,7 @@
       "citation": "Ecological and Environmental Code, adopted 12.03.2026; Articles 465, 489-492, 532, 959, 978, 1242",
       "status": "in_force",
       "effective_date": "2026-08-15",
-      "summary": "Article 465: definition of solid waste; 489: industrial waste ledger; 490: transfer; 491: permit; 492: information to authorities; 532: hazardous waste; 959: general EPR principle; 978: producer collection duties. Article 1242 repealed ten laws, including the former laws on environmental protection, solid waste, radioactive pollution and cleaner production.",
+      "summary": "Article 465: definition of solid waste; 489: industrial waste ledger (generation, storage, use 利用, disposal 处置, transfer); 490: transfer; 491: permit; 492: information to authorities; 532: hazardous waste; 959: general EPR principle; 978: producer collection duties. Article 1242 repealed ten laws, including the former laws on environmental protection, solid waste, radioactive pollution and cleaner production.",
       "source_url": "https://www.mee.gov.cn/ywgz/fgbz/fl/202603/t20260313_1146496.shtml",
       "additional_sources": [],
       "source_provenance": [
@@ -126,7 +126,7 @@
     {
       "id": "cn-environmental-disclosure",
       "title": "Annual corporate environmental information disclosure",
-      "citation": "Measures on the Lawful Disclosure of Enterprise Environmental Information (MEE Order No. 24)",
+      "citation": "Measures on the Lawful Disclosure of Enterprise Environmental Information (cited in the profile as MEE Order No. 24; order number not verified)",
       "status": "in_force",
       "effective_date": null,
       "summary": "Annual corporate environmental information disclosure by 15 March.",
@@ -155,7 +155,8 @@
           "date": "2027-03-15",
           "description": "Annual environmental information disclosure."
         }
-      ]
+      ],
+      "source_note": "The order number 'MEE Order No. 24' is not confirmed by the specification or the final verification report; treat it as unverified."
     },
     {
       "id": "cn-environmental-protection-tax",
@@ -568,6 +569,174 @@
         "recycling",
         "product"
       ]
+    },
+    {
+      "id": "cn-circular-economy-law",
+      "title": "Circular Economy Promotion Law",
+      "citation": "Circular Economy Promotion Law of the PRC (循环经济促进法)",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Remains in force: it is not among the ten laws repealed by Article 1242 of the Ecological and Environmental Code.",
+      "source_url": "https://www.mee.gov.cn/ywgz/fgbz/fl/202603/t20260313_1146496.shtml",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final",
+        "qwen-round1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "comprehensive_utilization",
+        "recycled_material_use"
+      ],
+      "flow_classes": [
+        "secondary_material",
+        "recycling",
+        "other_recovery"
+      ],
+      "source_note": "The source is the official text of the Ecological and Environmental Code, whose Article 1242 lists the repealed laws; no separate official URL of the Circular Economy Promotion Law was recorded during verification."
+    },
+    {
+      "id": "cn-epr-plan-2016-99",
+      "title": "Extended producer responsibility implementation plan and pilot",
+      "citation": "General Office of the State Council Guo Ban Fa [2016] No. 99; NDRC Ban Huan Zi [2020] No. 929",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Guo Ban Fa [2016] No. 99 is a policy plan for extended producer responsibility; NDRC Ban Huan Zi [2020] No. 929 is a pilot for composite paper beverage packaging.",
+      "source_url": "https://www.gov.cn/zhengce/content/2017-01/03/content_5156043.htm",
+      "additional_sources": [
+        "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202012/t20201216_1252920.html"
+      ],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "producer_responsibility",
+        "packaging_collected_mass"
+      ],
+      "flow_classes": [
+        "product",
+        "recycling",
+        "secondary_material"
+      ]
+    },
+    {
+      "id": "cn-tailings-mee-26",
+      "title": "Measures for prevention and control of environmental pollution by tailings",
+      "citation": "Ministry of Ecology and Environment Order No. 26 (尾矿污染环境防治管理办法)",
+      "status": "in_force",
+      "effective_date": "2022-07-01",
+      "summary": "Tailings storage facility requirements in force from 01.07.2022.",
+      "source_url": "https://www.mee.gov.cn/xxgk2018/xxgk/xxgk02/202204/t20220411_974191.html",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "tailings_mass",
+        "tailings_storage_facility",
+        "tailings_closure"
+      ],
+      "flow_classes": [
+        "storage",
+        "backfill"
+      ]
+    },
+    {
+      "id": "cn-solid-waste-plan-2025-14",
+      "title": "Solid waste management plan",
+      "citation": "State Council Guo Fa [2025] No. 14",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "National solid waste management plan. Its targets are national benchmarks, not an individual exchange disclosure obligation.",
+      "source_url": "https://www.mee.gov.cn/zcwj/gwywj/202601/t20260105_1139840.shtml",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "solid_waste_generated",
+        "comprehensive_utilization"
+      ],
+      "flow_classes": [
+        "recycling",
+        "other_recovery",
+        "storage",
+        "landfill"
+      ]
+    },
+    {
+      "id": "cn-traction-batteries-73",
+      "title": "Measures for recycling traction batteries of new energy vehicles",
+      "citation": "Order No. 73 on traction battery recycling (in force from 01.04.2026)",
+      "status": "in_force",
+      "effective_date": "2026-04-01",
+      "summary": "In force from 01.04.2026 and replaces the 2018 rules.",
+      "source_url": "https://www.mofcom.gov.cn/zcfb/zgdwjjmywg/art/2026/art_ff7443a616d74bb18c8d71806bd45ab5.html",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "traction_batteries_collected",
+        "traction_batteries_recycled",
+        "battery_traceability"
+      ],
+      "flow_classes": [
+        "product",
+        "recycling",
+        "secondary_material"
+      ]
+    },
+    {
+      "id": "cn-weee-551",
+      "title": "Regulation on recycling of waste electrical and electronic products",
+      "citation": "State Council Decree No. 551",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Decree No. 551 remains in force. Collection for the electronic waste recycling fund ended on 01.01.2024 (Announcement No. 74 of 2023).",
+      "source_url": "http://www.mee.gov.cn/ywgz/fgbz/xzfg/201909/t20190918_734319.shtml",
+      "additional_sources": [
+        "https://szs.mof.gov.cn/zt/mlqd_8464/zcgd/202401/t20240118_3926323.htm"
+      ],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "weee_collected_mass",
+        "weee_recycled_mass"
+      ],
+      "flow_classes": [
+        "product",
+        "recycling",
+        "secondary_material"
+      ]
+    },
+    {
+      "id": "cn-export-licence-catalogue-2027",
+      "title": "Export licence catalogue for 2027",
+      "citation": "MOFCOM Announcement No. 73 of 2026 of 31.12.2026",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "The 2027 export licence catalogue includes silver and rare earth metals.",
+      "source_url": "https://www.mofcom.gov.cn/zwgk/zcfb/art/2026/art_b73d7634ee02442093e90715bf36bd7b.html",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "silver_export_licence",
+        "rare_earth_export_licence"
+      ],
+      "flow_classes": [
+        "product",
+        "secondary_material"
+      ]
     }
   ],
   "regulation_refs": [],
@@ -605,6 +774,13 @@
       "date": null,
       "status": "draft",
       "source_url": "https://m.mof.gov.cn/tzgg/202611/t20261130_4005605.htm"
+    },
+    {
+      "id": "cn-watch-gold-vat-end",
+      "title": "End of the current gold VAT policy (Announcement No. 11 of 2025) on 31.12.2027",
+      "date": "2027-12-31",
+      "status": "future_event",
+      "source_url": "https://shanghai.chinatax.gov.cn/zzzb/zcwj/202511/t478143.html"
     }
   ]
 }

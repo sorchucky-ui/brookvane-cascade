@@ -432,7 +432,8 @@ fn cli_lists_and_shows_profiles() {
             let data: Value = serde_json::from_slice(&out.stdout).unwrap();
             for r in data["regulations"].as_array().unwrap() {
                 let owner = r["profile"].as_str().unwrap();
-                assert!(owner == *j || owner == *s, "{j} {s}: {}", r["id"]);
+                let shared = matches!(r["id"].as_str(), Some("intl-gri-306" | "intl-ifrs-s1-s2"));
+                assert!(owner == *j || owner == *s || shared, "{j} {s}: {}", r["id"]);
             }
         }
     }
@@ -520,4 +521,56 @@ fn schema_command_exposes_both_versions() {
         assert_eq!(out.status.code(), Some(0));
         assert_eq!(String::from_utf8(out.stdout).unwrap(), expected);
     }
+}
+
+#[test]
+fn shared_international_standards_are_listed_for_every_jurisdiction_and_sector() {
+    let ids = |args: &[&str]| -> Vec<String> {
+        let out = run(args, None);
+        assert_eq!(out.status.code(), Some(0), "{args:?}");
+        let data: Value = serde_json::from_slice(&out.stdout).unwrap();
+        data["regulations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| r["id"].as_str().unwrap().to_string())
+            .collect()
+    };
+    let shared = ["intl-gri-306", "intl-ifrs-s1-s2"];
+    for j in ["ru", "cn", "eu", "us"] {
+        let listed = ids(&["profiles", "show", "--jurisdiction", j, "--format", "json"]);
+        for s in shared {
+            assert!(listed.iter().any(|id| id == s), "{j}: {s}");
+        }
+        for sector in brookvane_cascade::v2::Sector::VALUES {
+            let listed = ids(&[
+                "profiles",
+                "show",
+                "--jurisdiction",
+                j,
+                "--sector",
+                sector,
+                "--format",
+                "json",
+            ]);
+            for s in shared {
+                assert!(listed.iter().any(|id| id == s), "{j} {sector}: {s}");
+            }
+        }
+    }
+    for sector in brookvane_cascade::v2::Sector::VALUES {
+        let listed = ids(&["profiles", "show", "--sector", sector, "--format", "json"]);
+        for s in shared {
+            assert!(listed.iter().any(|id| id == s), "{sector}: {s}");
+        }
+    }
+    let generic = ids(&[
+        "profiles",
+        "show",
+        "--jurisdiction",
+        "generic",
+        "--format",
+        "json",
+    ]);
+    assert!(generic.is_empty());
 }

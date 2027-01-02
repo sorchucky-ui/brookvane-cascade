@@ -11,10 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Schema v2 with optional flow classifications, hazard data, waste codes, element
   components, radioactivity, moisture, evidence, node kinds, facilities and
   profile selections.
-- `convert --to-schema 2`, preserving values and adding no flows or metadata.
+- `convert --to-schema 1|2`, preserving values and adding no flows or metadata when upgrading v1 to v2.
 - Embedded versioned profiles for Russia, China, the EU, the United States,
   generic mode and six sectors, with `profiles list`, `profiles show`,
   `--jurisdiction` and `--sector`.
+- International voluntary standards GRI 306 and IFRS S1/S2 listed for every
+  jurisdiction except `generic` and for every sector.
+- Regulations missing from the EU, US and China profiles: Waste Framework
+  Directive 2008/98/EC with Directive (EU) 2025/1892, Extractive Waste Directive
+  2006/21/EC, WEEE Directive 2012/19/EU, RCRA biennial report, Bevill exclusion,
+  40 CFR Part 192, FTC Green Guides, Oregon SB 582, MEE Order No. 26, Guo Fa
+  [2025] No. 14, traction battery recycling measures (Order No. 73), Decree
+  No. 551, Circular Economy Promotion Law, EPR plan and pilot, and the 2027
+  export licence catalogue.
 - JSON Schema support for both v1 and v2; `schema --schema 1|2` prints either version.
 
 ### Changed

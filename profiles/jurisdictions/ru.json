@@ -3,7 +3,7 @@
   "id": "ru",
   "kind": "jurisdiction",
   "name": "Russia",
-  "version": "2027.01.02",
+  "version": "2027.01.02.1",
   "as_of": "2027-01-02",
   "disclaimer": "Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
   "flow_classes": [],
@@ -166,7 +166,7 @@
       "citation": "Rosstat Order No. 614 of 06.11.2025",
       "status": "in_force",
       "effective_date": null,
-      "summary": "Section I columns: A row, B name, C FKKO, D hazard class, 1-29. Columns 25-26 cover transfers to own facilities only in other municipalities or regions. Column 29 = 1 + 2 + 3 + 6 + 8 - 9 - 10 - 13 - 28 - (14 + 15 + 17 + 19 + 21 + 23) - 25. Form rounding: one decimal for classes IV-V, three for classes I-III. Electronic submission only.",
+      "summary": "Section I columns: А-Г (A row, B name, C FKKO, D hazard class), 1-29. Columns 25-26 cover transfers to own facilities only in other municipalities or regions. Column 29 = 1 + 2 + 3 + 6 + 8 - 9 - 10 - 13 - 28 - (14 + 15 + 17 + 19 + 21 + 23) - 25. Form rounding: one decimal for classes IV-V, three for classes I-III. Electronic submission only. Column 13: waste rendered non-hazardous (обезврежено, 89-FZ).",
       "source_url": "https://rpn.gov.ru/upload/iblock/a4a/2k4tvjsrgmagc97vjdizp3fechhcnidt/Prikaz-Rosstata-ot-06.11.2025-N-614-Ob-utverzhdenii-formy-fe.pdf",
       "additional_sources": [
         "https://rpn.gov.ru/activity/reports-receiving/",
@@ -185,7 +185,7 @@
         "received_waste_mass",
         "treated_waste_mass",
         "recovered_waste_mass",
-        "neutralized_waste_mass",
+        "non_hazardous_treated_waste_mass",
         "transferred_waste_mass",
         "landfilled_waste_mass",
         "closing_waste_mass"
@@ -214,7 +214,7 @@
       "citation": "Federal Law No. 451-FZ of 04.08.2023, Article 7(5); Federal Law No. 89-FZ, Article 24.2(4)",
       "status": "in_force",
       "effective_date": "2025-01-01",
-      "summary": "Packaging recycling target: 55% for 2025, 75% for 2026, 100% from 01.01.2027. Targets and tariffs follow the year the goods or packaging were produced, not the reporting year. Reporting and environmental fee payment by 15 April.",
+      "summary": "Packaging recovery target (утилизация, 89-FZ; recovery/recycling): 55% for 2025, 75% for 2026, 100% from 01.01.2027. Targets and tariffs follow the year the goods or packaging were produced, not the reporting year. Reporting and environmental fee payment by 15 April.",
       "source_url": "http://publication.pravo.gov.ru/document/0001202308040061",
       "additional_sources": [
         "https://rpn.gov.ru/upload/iblock/138/kendddrf0fsv00wrbbs73t8b0b0u0hg2/Federalnyy-zakon-ot-24.06.1998-N-89_FZ-_red.-ot-26.12.2024_-Ob-otkhodakh-proizvodstva-i-potrebleniya-_s-izm.-i-dop._-vstup.-v-silu-s-01.07.2025_.pdf",
@@ -227,8 +227,8 @@
       "indicators": [
         "packaging_placed_on_market_mass",
         "production_year",
-        "epr_recycling_target",
-        "recycled_mass_counted_for_epr"
+        "epr_recovery_target",
+        "recovered_mass_counted_for_epr"
       ],
       "flow_classes": [
         "product",
@@ -245,11 +245,11 @@
     },
     {
       "id": "ru-pp-2394",
-      "title": "Waste and secondary raw materials counted for own EPR recycling",
+      "title": "Waste and secondary raw materials counted for own EPR recovery (утилизация, 89-FZ)",
       "citation": "Government Decree No. 2394 of 29.12.2023, as amended by No. 370 of 02.04.2026 and No. 1525 of 16.11.2026",
       "status": "in_force",
       "effective_date": null,
-      "summary": "List of waste and secondary raw materials for independent recycling (converter). Amendments by Decrees No. 370 and No. 1525 apply from 01.01.2027; detailed annex contents have not been encoded.",
+      "summary": "List of waste and secondary raw materials for independent recovery (утилизация, 89-FZ; converter). Amendments by Decrees No. 370 and No. 1525 apply from 01.01.2027; detailed annex contents have not been encoded.",
       "source_url": "http://publication.pravo.gov.ru/document/0001202312310016",
       "additional_sources": [
         "http://publication.pravo.gov.ru/document/0001202604030032",
@@ -276,11 +276,11 @@
     },
     {
       "id": "ru-pp-2400",
-      "title": "Registry of recyclers",
+      "title": "Registry of waste recovery operators (реестр утилизаторов)",
       "citation": "Government Decree No. 2400 of 29.12.2023",
       "status": "in_force",
       "effective_date": null,
-      "summary": "Registry of recyclers for extended producer responsibility.",
+      "summary": "Registry of waste recovery operators (утилизаторы, 89-FZ) for extended producer responsibility.",
       "source_url": "http://publication.pravo.gov.ru/document/0001202312300027",
       "additional_sources": [],
       "source_provenance": [
@@ -288,8 +288,8 @@
       ],
       "verified_on": "2027-01-02",
       "indicators": [
-        "recycler_registry_reference",
-        "transferred_for_recycling_mass"
+        "recovery_operator_registry_reference",
+        "transferred_for_recovery_mass"
       ],
       "flow_classes": [
         "recycling"
@@ -692,6 +692,13 @@
     {
       "id": "ru-watch-ecofee",
       "title": "Draft postponement of increased environmental fee coefficients from 2027 to 2028",
+      "date": null,
+      "status": "draft",
+      "source_url": null
+    },
+    {
+      "id": "ru-watch-minfin-231n-replacement",
+      "title": "Draft replacement of Ministry of Finance Order No. 231n for organizations outside mining; not adopted",
       "date": null,
       "status": "draft",
       "source_url": null

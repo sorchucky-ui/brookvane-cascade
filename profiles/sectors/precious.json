@@ -3,7 +3,7 @@
   "id": "precious",
   "kind": "sector",
   "name": "Precious metals",
-  "version": "2027.01.02",
+  "version": "2027.01.02.1",
   "as_of": "2027-01-02",
   "disclaimer": "Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
   "flow_classes": [
@@ -84,7 +84,8 @@
     "cn-gold-vat",
     "cn-gold-industry-plan",
     "eu-conflict-minerals-2017-821",
-    "us-sec-13p1"
+    "us-sec-13p1",
+    "cn-export-licence-catalogue-2027"
   ],
   "metrics": [
     "element_input",

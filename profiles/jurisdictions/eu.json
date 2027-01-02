@@ -3,7 +3,7 @@
   "id": "eu",
   "kind": "jurisdiction",
   "name": "European Union",
-  "version": "2027.01.02",
+  "version": "2027.01.02.1",
   "as_of": "2027-01-02",
   "disclaimer": "Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
   "flow_classes": [],
@@ -167,10 +167,11 @@
       "citation": "Regulation (EU) 2023/1542, as amended by Regulation (EU) 2026/2810",
       "status": "in_force",
       "effective_date": null,
-      "summary": "Article 13(1)-(2): labelling from 18.08.2026 or 18 months after the implementing act, whichever is later. From 18.02.2027: battery passport for LMT, industrial batteries above 2 kWh and EV batteries; QR code for all batteries. Recycled content declaration from 18.08.2028 or 24 months after the relevant delegated act, whichever is later. Regulation (EU) 2026/2810 adds digitalisation and common specifications.",
+      "summary": "Article 13(1)-(2): labelling from 18.08.2026 or 18 months after the implementing act, whichever is later. From 18.02.2027: battery passport for LMT, industrial batteries above 2 kWh and EV batteries; QR code for all batteries. Recycled content declaration from 18.08.2028 or 24 months after the relevant delegated act, whichever is later. Regulation (EU) 2026/2810 adds digitalisation and common specifications. Delegated Regulation (EU) 2026/1770 sets derogations on removability and replaceability of portable batteries.",
       "source_url": "https://eur-lex.europa.eu/eli/reg/2023/1542/oj",
       "additional_sources": [
-        "https://eur-lex.europa.eu/eli/reg/2026/2810/oj"
+        "https://eur-lex.europa.eu/eli/reg/2026/2810/oj",
+        "https://eur-lex.europa.eu/eli/reg/2026/1770/oj"
       ],
       "source_provenance": [
         "verification-final",
@@ -578,6 +579,93 @@
         "secondary_material",
         "product"
       ]
+    },
+    {
+      "id": "eu-wfd-2008-98",
+      "title": "Waste Framework Directive and its 2025 amendment",
+      "citation": "Directive 2008/98/EC; Directive (EU) 2025/1892",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Waste hierarchy. Municipal waste targets: 55% by 2025, 60% by 2030, 65% by 2035. Extended producer responsibility for textiles by 17.04.2028 at the latest.",
+      "source_url": "https://eur-lex.europa.eu/eli/dir/2008/98/oj",
+      "additional_sources": [
+        "https://eur-lex.europa.eu/eli/dir/2025/1892/oj"
+      ],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "waste_generated",
+        "waste_recycled",
+        "municipal_waste_recycling_rate",
+        "textile_epr"
+      ],
+      "flow_classes": [
+        "preparation_for_reuse",
+        "recycling",
+        "other_recovery",
+        "energy_recovery",
+        "incineration",
+        "landfill"
+      ],
+      "milestones": [
+        {
+          "date": "2028-04-17",
+          "description": "Extended producer responsibility for textiles at the latest."
+        }
+      ]
+    },
+    {
+      "id": "eu-extractive-waste-2006-21",
+      "title": "Management of waste from extractive industries",
+      "citation": "Directive 2006/21/EC",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Extractive waste management plan and Category A facilities. A revision of the directive is under watch.",
+      "source_url": "https://eur-lex.europa.eu/eli/dir/2006/21/oj",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "extractive_waste_management_plan",
+        "facility_category",
+        "tailings_mass"
+      ],
+      "flow_classes": [
+        "storage",
+        "backfill",
+        "landfill",
+        "loss"
+      ]
+    },
+    {
+      "id": "eu-weee-2012-19",
+      "title": "Waste electrical and electronic equipment",
+      "citation": "Directive 2012/19/EU",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Recycling targets by category from 55% to 80%; recovery targets up to 85%. Collection targets: 65% of the average weight of equipment placed on the market in the three preceding years, or 85% of WEEE generated. A revision of the directive is under watch.",
+      "source_url": "https://eur-lex.europa.eu/eli/dir/2012/19/oj",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "weee_collected_mass",
+        "weee_collection_rate",
+        "weee_recycling_rate",
+        "weee_recovery_rate"
+      ],
+      "flow_classes": [
+        "product",
+        "recycling",
+        "other_recovery",
+        "preparation_for_reuse"
+      ]
     }
   ],
   "regulation_refs": [],
@@ -611,6 +699,13 @@
       "date": null,
       "status": "pending_scrutiny",
       "source_url": "https://finance.ec.europa.eu/regulation-and-supervision/financial-services-legislation/implementing-and-delegated-acts/taxonomy-regulation_en"
+    },
+    {
+      "id": "eu-watch-espr-extractive-weee-cbam",
+      "title": "ESPR delegated act on iron and steel; revision of Directives 2006/21/EC and 2012/19/EU (WEEE); possible CBAM extension (not confirmed)",
+      "date": null,
+      "status": "draft",
+      "source_url": null
     }
   ]
 }

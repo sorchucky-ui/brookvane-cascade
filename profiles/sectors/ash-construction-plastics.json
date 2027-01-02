@@ -3,7 +3,7 @@
   "id": "ash-construction-plastics",
   "kind": "sector",
   "name": "Ash and slag, construction waste and plastics",
-  "version": "2027.01.02",
+  "version": "2027.01.02.1",
   "as_of": "2027-01-02",
   "disclaimer": "Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
   "flow_classes": [
@@ -34,7 +34,9 @@
     "eu-cbam-2025-2083",
     "us-ccr",
     "us-state-packaging-epr",
-    "us-tsca-pfas"
+    "us-tsca-pfas",
+    "us-ftc-green-guides",
+    "eu-wfd-2008-98"
   ],
   "metrics": [
     "ash_slag_generated",

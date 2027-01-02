@@ -3,7 +3,7 @@
   "id": "ree",
   "kind": "sector",
   "name": "Rare earth elements and critical raw materials",
-  "version": "2027.01.02",
+  "version": "2027.01.02.1",
   "as_of": "2027-01-02",
   "disclaimer": "Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
   "flow_classes": [
@@ -26,7 +26,8 @@
     "eu-crma-2024-1252",
     "us-usgs-critical-minerals",
     "us-doe-critical-materials",
-    "us-obbba"
+    "us-obbba",
+    "cn-export-licence-catalogue-2027"
   ],
   "metrics": [
     "rare_earth_element_mass",

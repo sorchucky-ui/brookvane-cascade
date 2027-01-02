@@ -3,7 +3,7 @@
   "id": "mining",
   "kind": "sector",
   "name": "Mining",
-  "version": "2027.01.02",
+  "version": "2027.01.02.1",
   "as_of": "2027-01-02",
   "disclaimer": "Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
   "flow_classes": [
@@ -50,7 +50,12 @@
     "cn-state-council-839",
     "cn-mnr-13",
     "eu-ied-2024-1785",
-    "eu-crma-2024-1252"
+    "eu-crma-2024-1252",
+    "us-bevill-exclusion",
+    "us-uranium-thorium-tailings-192",
+    "eu-extractive-waste-2006-21",
+    "cn-tailings-mee-26",
+    "cn-solid-waste-plan-2025-14"
   ],
   "metrics": [
     "ore_mass",

@@ -1,6 +1,8 @@
 # Versioned regulatory profiles
 
-Snapshot: 2027-01-02. All profiles are embedded in the binary and work offline.
+Snapshot: 2027-01-02. The Russian profile is the first scheduled for in-depth
+verification; the China, EU and United States profiles are marked as preliminary
+verification. All profiles are embedded in the binary and work offline.
 
 - `jurisdictions/`: Russia (`ru`), China (`cn`), European Union (`eu`),
   United States (`us`) and `generic` (no regulations).
@@ -9,8 +11,10 @@ Snapshot: 2027-01-02. All profiles are embedded in the binary and work offline.
 Each regulation records its identifier, title, citation, status, effective date
 (when established), source links, verification date, required indicators and
 related flow classes. Sector profiles refer to regulations owned by jurisdiction
-profiles to avoid duplicating definitions. International voluntary standards are
-stored in the mining and precious-metals sector profiles.
+profiles to avoid duplicating definitions. International voluntary standard GRI 14 is stored in the mining
+sector profile. GRI 306 and IFRS S1/S2 are stored in the precious-metals sector
+profile but form a shared layer: they are listed for every jurisdiction except
+`generic` and for every sector.
 
 When both a jurisdiction and a sector are selected, the CLI lists that
 jurisdiction's sector-related regulations and its general cross-industry

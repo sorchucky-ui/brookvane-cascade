@@ -3,7 +3,7 @@
   "id": "us",
   "kind": "jurisdiction",
   "name": "United States",
-  "version": "2027.01.02",
+  "version": "2027.01.02.1",
   "as_of": "2027-01-02",
   "disclaimer": "Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
   "flow_classes": [],
@@ -69,7 +69,7 @@
       "citation": "40 CFR 372.22, 372.25, 372.28, 372.30; EPA Form R instructions EPA-740-B-25-003",
       "status": "in_force",
       "effective_date": null,
-      "summary": "Annual report by 1 July for covered facilities with 10 or more employees. Thresholds: 25,000 lb manufactured or processed, 10,000 lb otherwise used. Lower thresholds include lead and listed PFAS at 100 lb, with exceptions for lead in stainless steel, brass and bronze; mercury 10 lb; dioxins 0.1 g. Rule 2026-03944 added PFAS from reporting year 2026. Form R Section 8: 8.1-8.10, optional 8.11. TRI reports chemical mass, not total waste mass.",
+      "summary": "Annual report by 1 July for covered facilities with 10 or more employees. Thresholds: more than 25,000 lb manufactured or processed, or more than 10,000 lb otherwise used. Lower thresholds include lead and listed PFAS at 100 lb, with exceptions for lead in stainless steel, brass and bronze; mercury 10 lb; dioxins 0.1 g. Rule 2026-03944 added PFAS from reporting year 2026. Form R Section 8: 8.1-8.10, optional 8.11. TRI reports chemical mass, not total waste mass.",
       "source_url": "https://www.epa.gov/system/files/documents/2026-04/ry_2025_rfi_final_3.24.26.pdf",
       "additional_sources": [
         "https://www.ecfr.gov/current/title-40/section-372.22",
@@ -259,7 +259,8 @@
       "additional_sources": [
         "https://content.govdelivery.com/accounts/CALRECYCLE/bulletins/4379bc6",
         "https://mgaleg.maryland.gov/2025RS/fnotes/bil_0001/sb0901.pdf",
-        "https://ecology.wa.gov/waste-toxics/reducing-recycling-waste/our-recycling-programs/recycling-reform-act"
+        "https://ecology.wa.gov/waste-toxics/reducing-recycling-waste/our-recycling-programs/recycling-reform-act",
+        "https://www.oregon.gov/deq/recycling/pages/modimplementation.aspx"
       ],
       "source_provenance": [
         "verification-final",
@@ -288,6 +289,15 @@
           "effective_date": null,
           "source_url": "https://www2.calrecycle.ca.gov/Docs/Web/124815",
           "summary": "CalRecycle conditionally approved the CAA plan on 28.12.2026, starting 01.01.2027. Within 90 days CAA starts implementing only unconditionally approved sections; revised plan by 01.01.2028. Plastic recycling targets: 30% by 01.01.2028, 40% by 01.01.2030, 65% by 01.01.2032."
+        },
+        {
+          "subdivision": "OR",
+          "id": "us-or-sb582",
+          "citation": "Oregon SB 582",
+          "status": "in_force",
+          "effective_date": "2022-01-01",
+          "source_url": "https://www.oregon.gov/deq/recycling/pages/modimplementation.aspx",
+          "summary": "Law in force from 01.01.2022; recycling program changes from July 2025."
         },
         {
           "subdivision": "MD",
@@ -381,6 +391,113 @@
         "secondary_material",
         "product"
       ]
+    },
+    {
+      "id": "us-rcra-biennial-report",
+      "title": "RCRA biennial report",
+      "citation": "40 CFR 262.41, 264.75, 262.83(g)",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Large quantity generators and TSDF owners or operators report by 1 March of each even-numbered year for the preceding odd-numbered year; next report by 01.03.2028 for 2027. Exporters file a separate annual report under 262.83(g).",
+      "source_url": "https://www.ecfr.gov/current/title-40/section-262.41",
+      "additional_sources": [
+        "https://www.ecfr.gov/current/title-40/section-264.75"
+      ],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "hazardous_waste_generated",
+        "hazardous_waste_managed",
+        "hazardous_waste_exported"
+      ],
+      "flow_classes": [
+        "preparation_for_reuse",
+        "recycling",
+        "other_recovery",
+        "energy_recovery",
+        "incineration",
+        "landfill",
+        "storage",
+        "loss",
+        "unknown_destination"
+      ],
+      "milestones": [
+        {
+          "date": "2028-03-01",
+          "description": "Biennial report for 2027."
+        }
+      ]
+    },
+    {
+      "id": "us-bevill-exclusion",
+      "title": "Bevill exclusion for mining and mineral processing wastes",
+      "citation": "40 CFR 261.4(b)(7)",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Wastes from the extraction, beneficiation and some processing of ores and minerals are excluded from RCRA hazardous waste, subject to the exceptions stated in the rule.",
+      "source_url": "https://www.ecfr.gov/current/title-40/section-261.4",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "extractive_waste_mass",
+        "beneficiation_waste_mass",
+        "mineral_processing_waste_mass"
+      ],
+      "flow_classes": [
+        "storage",
+        "backfill",
+        "landfill"
+      ]
+    },
+    {
+      "id": "us-uranium-thorium-tailings-192",
+      "title": "Uranium and thorium mill tailings",
+      "citation": "40 CFR Part 192; 40 CFR 192.32",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Standards for uranium and thorium mill tailings; 40 CFR 192.32 covers impoundments and groundwater protection at operating sites.",
+      "source_url": "https://www.ecfr.gov/current/title-40/section-192.32",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "tailings_mass",
+        "radioactivity",
+        "groundwater_monitoring"
+      ],
+      "flow_classes": [
+        "storage",
+        "landfill"
+      ]
+    },
+    {
+      "id": "us-ftc-green-guides",
+      "title": "FTC Green Guides: recyclable claims",
+      "citation": "16 CFR 260.12",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "An unqualified recyclable claim is allowed if recycling facilities are available to at least 60% of consumers.",
+      "source_url": "https://www.ecfr.gov/current/title-16/section-260.12",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "recyclable_claim",
+        "recycling_access_share"
+      ],
+      "flow_classes": [
+        "product",
+        "recycling"
+      ]
     }
   ],
   "regulation_refs": [],
@@ -432,6 +549,13 @@
       "date": null,
       "status": "unconfirmed",
       "source_url": "https://www.federalregister.gov/documents/2026/04/13/2026-07062/modification-to-the-start-of-the-submission-period-for-perfluoroalkyl-and-polyfluoroalkyl-substances"
+    },
+    {
+      "id": "us-watch-ca-sb54-plan-review",
+      "title": "Review of the CAA plan under California SB 54 by 01.01.2028",
+      "date": "2028-01-01",
+      "status": "future_event",
+      "source_url": "https://content.govdelivery.com/accounts/CALRECYCLE/bulletins/4379bc6"
     }
   ]
 }
