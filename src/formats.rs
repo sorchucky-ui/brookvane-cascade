@@ -3,8 +3,12 @@ use crate::{Basis, Flow, Model, Node, Report, Verdict};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
-/// Input schema embedded in the binary.
+/// Combined input schema for schema v1 and v2, embedded in the binary.
 pub const MODEL_SCHEMA: &str = include_str!("../docs/model.schema.json");
+/// Original schema v1, retained for compatibility.
+pub const MODEL_SCHEMA_V1: &str = include_str!("../docs/model.v1.schema.json");
+/// Schema v2 input definition.
+pub const MODEL_SCHEMA_V2: &str = include_str!("../docs/model.v2.schema.json");
 
 /// Round human-readable output only; JSON and CSV retain full precision.
 pub(crate) fn display(x: f64) -> String {
@@ -169,6 +173,13 @@ pub fn parse_csv(input: &str, basis: Basis, tolerance: f64) -> Result<Model, Str
             quantity: number("quantity")?,
             unit: get("unit").to_string(),
             uncertainty,
+            class: None,
+            hazard: None,
+            codes: None,
+            components: None,
+            radioactivity: None,
+            moisture: None,
+            evidence: None,
         });
     }
     Ok(Model {
@@ -176,7 +187,12 @@ pub fn parse_csv(input: &str, basis: Basis, tolerance: f64) -> Result<Model, Str
         basis,
         tolerance,
         relative_tolerance: 0.0,
-        nodes: nodes.into_iter().map(|id| Node { id }).collect(),
+        nodes: nodes
+            .into_iter()
+            .map(|id| Node { id, kind: None })
+            .collect(),
+        facilities: None,
+        profiles: None,
         flows,
     })
 }

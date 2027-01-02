@@ -1,0 +1,437 @@
+{
+  "profile_format": 1,
+  "id": "us",
+  "kind": "jurisdiction",
+  "name": "United States",
+  "version": "2027.01.02",
+  "as_of": "2027-01-02",
+  "disclaimer": "Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
+  "flow_classes": [],
+  "regulations": [
+    {
+      "id": "us-rcra-generator",
+      "title": "RCRA hazardous waste generator categories",
+      "citation": "40 CFR 260.10",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Large quantity generator: at least 1000 kg of non-acute hazardous waste per calendar month, or more than 1 kg of acute hazardous waste, or more than 100 kg of acute hazardous waste cleanup residues. Authorized state requirements may vary.",
+      "source_url": "https://www.ecfr.gov/current/title-40/section-260.10",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "hazardous_waste_monthly_mass",
+        "acute_hazardous_waste_mass",
+        "cleanup_residue_mass",
+        "state"
+      ],
+      "flow_classes": [
+        "storage",
+        "recycling",
+        "other_recovery",
+        "incineration",
+        "landfill",
+        "unknown_destination"
+      ]
+    },
+    {
+      "id": "us-emanifest",
+      "title": "Electronic hazardous waste manifest",
+      "citation": "e-Manifest Third Rule, 89 FR 60692 of 26.07.2024",
+      "status": "in_force",
+      "effective_date": "2025-01-22",
+      "summary": "Registration from 22.01.2025; export manifests and discrepancy reports from 01.12.2025.",
+      "source_url": "https://www.federalregister.gov/documents/2024/07/26/2024-14694/integrating-e-manifest-with-hazardous-waste-exports-and-other-manifest-related-reports-pcb-manifest",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "manifest_identifier",
+        "hazardous_waste_transferred",
+        "hazardous_waste_exported",
+        "manifest_discrepancy"
+      ],
+      "flow_classes": [
+        "storage",
+        "recycling",
+        "other_recovery",
+        "incineration",
+        "landfill"
+      ]
+    },
+    {
+      "id": "us-tri",
+      "title": "Toxics Release Inventory",
+      "citation": "40 CFR 372.22, 372.25, 372.28, 372.30; EPA Form R instructions EPA-740-B-25-003",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Annual report by 1 July for covered facilities with 10 or more employees. Thresholds: 25,000 lb manufactured or processed, 10,000 lb otherwise used. Lower thresholds include lead and listed PFAS at 100 lb, with exceptions for lead in stainless steel, brass and bronze; mercury 10 lb; dioxins 0.1 g. Rule 2026-03944 added PFAS from reporting year 2026. Form R Section 8: 8.1-8.10, optional 8.11. TRI reports chemical mass, not total waste mass.",
+      "source_url": "https://www.epa.gov/system/files/documents/2026-04/ry_2025_rfi_final_3.24.26.pdf",
+      "additional_sources": [
+        "https://www.ecfr.gov/current/title-40/section-372.22",
+        "https://www.ecfr.gov/current/title-40/section-372.25",
+        "https://www.ecfr.gov/current/title-40/section-372.30",
+        "https://www.ecfr.gov/current/title-40/section-372.28",
+        "https://www.federalregister.gov/documents/2026/02/27/2026-03944/implementing-statutory-addition-of-certain-per--and-polyfluoroalkyl-substances-pfas-to-the-toxics"
+      ],
+      "source_provenance": [
+        "verification-final",
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "chemical_mass",
+        "chemical_manufactured",
+        "chemical_processed",
+        "chemical_otherwise_used",
+        "employee_count",
+        "waste_management_by_chemical"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "product",
+        "recycling",
+        "energy_recovery",
+        "incineration",
+        "landfill",
+        "loss"
+      ],
+      "milestones": [
+        {
+          "date": "2027-07-01",
+          "description": "Annual TRI report."
+        }
+      ]
+    },
+    {
+      "id": "us-tsca-pfas",
+      "title": "TSCA reporting on PFAS",
+      "citation": "TSCA Section 8(a)(7); 40 CFR Part 705; 91 FR 18786 of 13.04.2026, 2026-07062",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "The 2026 rule changed the start of the PFAS reporting submission period. The start date is configurable and not set by default.",
+      "source_url": "https://www.federalregister.gov/documents/2026/04/13/2026-07062/modification-to-the-start-of-the-submission-period-for-perfluoroalkyl-and-polyfluoroalkyl-substances",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "pfas_substance",
+        "pfas_mass"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "product",
+        "secondary_material"
+      ]
+    },
+    {
+      "id": "us-ccr",
+      "title": "Coal combustion residuals management units",
+      "citation": "40 CFR Part 257; 40 CFR 257.90(e); 91 FR 5824 of 10.02.2026",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "CCRMU deadlines: Facility Evaluation Report part 1 by 09.02.2027; part 2 by 08.02.2028; groundwater monitoring by 10.02.2031; first annual report by 31.01.2032 and annually thereafter.",
+      "source_url": "https://www.ecfr.gov/current/title-40/section-257.90",
+      "additional_sources": [
+        "https://www.ecfr.gov/current/title-40/section-257.75"
+      ],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "facility_evaluation_report",
+        "groundwater_monitoring",
+        "coal_ash_mass"
+      ],
+      "flow_classes": [
+        "storage",
+        "landfill",
+        "secondary_material",
+        "backfill"
+      ],
+      "milestones": [
+        {
+          "date": "2027-02-09",
+          "description": "CCRMU Facility Evaluation Report, part 1."
+        },
+        {
+          "date": "2028-02-08",
+          "description": "CCRMU Facility Evaluation Report, part 2."
+        },
+        {
+          "date": "2031-02-10",
+          "description": "CCRMU groundwater monitoring."
+        },
+        {
+          "date": "2032-01-31",
+          "description": "First annual CCRMU groundwater monitoring report."
+        }
+      ]
+    },
+    {
+      "id": "us-sec-item103",
+      "title": "SEC disclosure of environmental proceedings",
+      "citation": "17 CFR 229.103",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Material environmental proceedings. Base threshold USD 300,000; an alternative threshold may not exceed the lesser of USD 1 million or 1% of current assets on a consolidated basis.",
+      "source_url": "https://www.ecfr.gov/current/title-17/section-229.103",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "environmental_proceedings",
+        "monetary_sanctions",
+        "current_assets"
+      ],
+      "flow_classes": []
+    },
+    {
+      "id": "us-sec-13p1",
+      "title": "SEC conflict minerals disclosure",
+      "citation": "17 CFR 240.13p-1, Form SD",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Mandatory conflict minerals disclosure; Form SD due 31 May.",
+      "source_url": "https://www.ecfr.gov/current/title-17/section-240.13p-1",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "conflict_minerals",
+        "mineral_origin",
+        "supply_chain_due_diligence"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "product"
+      ],
+      "milestones": [
+        {
+          "date": "2027-05-31",
+          "description": "SEC Form SD due."
+        }
+      ]
+    },
+    {
+      "id": "us-ca-sb253-sb261",
+      "title": "California climate corporate disclosure",
+      "citation": "California SB 253 and SB 261; CARB Enforcement Notice of 08.12.2026",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Initial Regulation effective 12.10.2026. The Ninth Circuit decision of 09.11.2026 retained Scope 1 and 2 and reversed denial of an injunction for Scope 3 and SB 261. CARB does not enforce Scope 3 or SB 261. In 2027, available data without assurance or a letter on letterhead are permitted. SB 253 threshold: revenue above USD 1 billion.",
+      "source_url": "https://ww2.arb.ca.gov/sites/default/files/2026-12/SB253_EnforcementNotice_Dec2026.pdf",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "revenue",
+        "scope_1_emissions",
+        "scope_2_emissions",
+        "scope_3_emissions",
+        "climate_financial_risk"
+      ],
+      "flow_classes": []
+    },
+    {
+      "id": "us-state-packaging-epr",
+      "title": "State packaging extended producer responsibility",
+      "citation": "State packaging EPR laws; non-exhaustive versioned catalog",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Versioned catalog by state. Only verified state entries are included; absence of a state does not mean that it has no requirements.",
+      "source_url": "https://www2.calrecycle.ca.gov/Docs/Web/124815",
+      "additional_sources": [
+        "https://content.govdelivery.com/accounts/CALRECYCLE/bulletins/4379bc6",
+        "https://mgaleg.maryland.gov/2025RS/fnotes/bil_0001/sb0901.pdf",
+        "https://ecology.wa.gov/waste-toxics/reducing-recycling-waste/our-recycling-programs/recycling-reform-act"
+      ],
+      "source_provenance": [
+        "verification-final",
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "packaging_mass_by_state",
+        "packaging_material",
+        "producer_registration",
+        "producer_responsibility_plan",
+        "plastic_recycling_rate"
+      ],
+      "flow_classes": [
+        "product",
+        "secondary_material",
+        "recycling",
+        "landfill"
+      ],
+      "subdivisions": [
+        {
+          "subdivision": "CA",
+          "id": "us-ca-sb54",
+          "citation": "California SB 54; PRC 42050(c)",
+          "status": "in_force",
+          "effective_date": null,
+          "source_url": "https://www2.calrecycle.ca.gov/Docs/Web/124815",
+          "summary": "CalRecycle conditionally approved the CAA plan on 28.12.2026, starting 01.01.2027. Within 90 days CAA starts implementing only unconditionally approved sections; revised plan by 01.01.2028. Plastic recycling targets: 30% by 01.01.2028, 40% by 01.01.2030, 65% by 01.01.2032."
+        },
+        {
+          "subdivision": "MD",
+          "id": "us-md-sb901",
+          "citation": "Maryland SB 901 (2025)",
+          "status": "in_force",
+          "effective_date": null,
+          "source_url": "https://mgaleg.maryland.gov/2025RS/fnotes/bil_0001/sb0901.pdf",
+          "summary": "Annual registration from 01.07.2026; plans by 01.07.2028 and every five years thereafter."
+        },
+        {
+          "subdivision": "WA",
+          "id": "us-wa-sb5284",
+          "citation": "Washington SB 5284 (2025), Ch. 70A.208 RCW",
+          "status": "in_force",
+          "effective_date": null,
+          "source_url": "https://ecology.wa.gov/waste-toxics/reducing-recycling-waste/our-recycling-programs/recycling-reform-act",
+          "summary": "Recycling Reform Act for household packaging and paper; program through a producer responsibility organization; reimbursement of processors from 2030."
+        }
+      ]
+    },
+    {
+      "id": "us-usgs-critical-minerals",
+      "title": "USGS critical minerals list 2025",
+      "citation": "90 FR 50494 of 07.11.2025",
+      "status": "in_force",
+      "effective_date": "2025-11-07",
+      "summary": "60 critical minerals. Statutory update at least every three years.",
+      "source_url": "https://www.federalregister.gov/documents/2025/11/07/2025-19813/final-2025-list-of-critical-minerals",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "critical_mineral",
+        "critical_mineral_mass"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "product"
+      ]
+    },
+    {
+      "id": "us-doe-critical-materials",
+      "title": "DOE critical materials list additions",
+      "citation": "DOE notices 90 FR 22711 of 29.05.2025 (2025-09607) and 2026-21884 of 27.10.2026",
+      "status": "in_force",
+      "effective_date": "2025-05-29",
+      "summary": "DOE added metallurgical coal used for steelmaking in 2025 and helium on 27.10.2026.",
+      "source_url": "https://www.federalregister.gov/documents/2025/05/29/2025-09607/critical-material-list-addition-of-metallurgical-coal-used-for-steelmaking",
+      "additional_sources": [
+        "https://www.federalregister.gov/documents/2026/10/27/2026-21884/critical-material-list-addition-of-helium"
+      ],
+      "source_provenance": [
+        "verification-final",
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "critical_material",
+        "critical_material_mass"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "product"
+      ]
+    },
+    {
+      "id": "us-obbba",
+      "title": "Reference context: US tax provisions on clean vehicles and advanced manufacturing",
+      "citation": "Public Law 119-21 of 04.07.2025; IRC sections 30D, 45X and 6695B",
+      "status": "reference_only",
+      "effective_date": null,
+      "summary": "Reference context only; not used as a default economic rate. Section 30D ended for vehicles acquired after 30.09.2025. Section 45X for critical minerals: 75% in 2031, 50% in 2032, 25% in 2033, 0% after 31.12.2033. Metallurgical coal 2.5%, not for coal produced after 31.12.2029. IRC 6695B supplier penalty: greater of 10% of the tax underpayment or USD 5,000, if understatement exceeds the lesser of 5% of the tax or USD 100,000; reasonable cause exception.",
+      "source_url": "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "critical_mineral_production",
+        "battery_component_domestic_share",
+        "supplier_attestation"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "product"
+      ]
+    }
+  ],
+  "regulation_refs": [],
+  "metrics": [],
+  "payment_rates": [
+    {
+      "id": "us-state-epr-fee",
+      "title": "State extended producer responsibility contribution",
+      "regulation": "us-state-packaging-epr",
+      "basis": "mass",
+      "currency": "USD",
+      "value": null,
+      "source_url": "https://www2.calrecycle.ca.gov/Docs/Web/124815",
+      "source_date": null
+    }
+  ],
+  "pending_regulatory": [
+    {
+      "id": "us-watch-sec-climate",
+      "title": "Final SEC decision on rescinding the 2024 climate rules (Proposed Rule 33-11421)",
+      "date": null,
+      "status": "draft",
+      "source_url": "https://www.federalregister.gov/documents/2026/06/03/2026-11091/rescission-of-climate-related-disclosure-rules"
+    },
+    {
+      "id": "us-watch-ca-litigation",
+      "title": "Further litigation on California SB 253 and SB 261 and the next CARB rules",
+      "date": null,
+      "status": "litigation",
+      "source_url": "https://ww2.arb.ca.gov/sites/default/files/2026-12/SB253_EnforcementNotice_Dec2026.pdf"
+    },
+    {
+      "id": "us-watch-paper-manifest",
+      "title": "Draft Paper Manifest Sunset Rule (2026-04366)",
+      "date": null,
+      "status": "draft",
+      "source_url": "https://www.federalregister.gov/documents/2026/03/05/2026-04366/paper-manifest-sunset-rule-modification-of-the-hazardous-waste-manifest-regulations"
+    },
+    {
+      "id": "us-watch-ccr-amendments",
+      "title": "Draft amendments to coal combustion residuals rules announced 09.04.2026",
+      "date": null,
+      "status": "draft",
+      "source_url": "https://www.epa.gov/coalash/coal-ash-rule"
+    },
+    {
+      "id": "us-watch-tsca-start",
+      "title": "Start date of TSCA Section 8(a)(7) PFAS reporting",
+      "date": null,
+      "status": "unconfirmed",
+      "source_url": "https://www.federalregister.gov/documents/2026/04/13/2026-07062/modification-to-the-start-of-the-submission-period-for-perfluoroalkyl-and-polyfluoroalkyl-substances"
+    }
+  ]
+}

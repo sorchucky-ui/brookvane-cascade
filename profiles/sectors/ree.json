@@ -1,0 +1,40 @@
+{
+  "profile_format": 1,
+  "id": "ree",
+  "kind": "sector",
+  "name": "Rare earth elements and critical raw materials",
+  "version": "2027.01.02",
+  "as_of": "2027-01-02",
+  "disclaimer": "Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
+  "flow_classes": [
+    "primary_material",
+    "secondary_material",
+    "product",
+    "storage",
+    "loss",
+    "recycling",
+    "internal"
+  ],
+  "regulations": [],
+  "regulation_refs": [
+    "cn-ree-785",
+    "cn-ree-order-71",
+    "cn-ree-export-2025-18",
+    "cn-ree-suspension-2026-58",
+    "cn-ga-ge-sb-suspension",
+    "cn-state-council-839",
+    "eu-crma-2024-1252",
+    "us-usgs-critical-minerals",
+    "us-doe-critical-materials",
+    "us-obbba"
+  ],
+  "metrics": [
+    "rare_earth_element_mass",
+    "element_recovery",
+    "secondary_material_share",
+    "radioactivity",
+    "radioactive_waste_mass"
+  ],
+  "payment_rates": [],
+  "pending_regulatory": []
+}

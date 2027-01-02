@@ -6,6 +6,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Schema v2 with optional flow classifications, hazard data, waste codes, element
+  components, radioactivity, moisture, evidence, node kinds, facilities and
+  profile selections.
+- `convert --to-schema 2`, preserving values and adding no flows or metadata.
+- Embedded versioned profiles for Russia, China, the EU, the United States,
+  generic mode and six sectors, with `profiles list`, `profiles show`,
+  `--jurisdiction` and `--sector`.
+- JSON Schema support for both v1 and v2; `schema --schema 1|2` prints either version.
+
+### Changed
+
+- The default `schema` command now prints a combined v1/v2 schema; use
+  `schema --schema 1` for the original v1 schema.
+- Rust library users constructing `Model`, `Node` or `Flow` literals must set
+  the new optional fields (use `None` for v1 models).
+
 ## [0.2.1] - 2027-01-02
 
 ### Added

@@ -1,0 +1,388 @@
+[
+  {
+    "args": [
+      "audit",
+      "examples/synthetic.json",
+      "--format",
+      "text"
+    ],
+    "exit": 0,
+    "stdout": "Brookvane Cascade — static mass audit\nBasis: kg | tolerance: 0.1 | overall: balanced\nsort: in=1000 out=1000 residual=0 bounds=[0,0] balanced\nrecover: in=300 out=300 residual=0 bounds=[0,0] balanced\n__network__: in=1000 out=1000 residual=0 bounds=[0,0] balanced\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "examples/uncertain.json",
+      "--format",
+      "text"
+    ],
+    "exit": 3,
+    "stdout": "Brookvane Cascade — static mass audit\nBasis: kg/h | tolerance: 0.1 | overall: possible_balance\nseparate: in=100 out=98.5 residual=1.5 bounds=[-0.5,3.5] possible_balance\n__network__: in=100 out=98.5 residual=1.5 bounds=[-0.5,3.5] possible_balance\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "examples/synthetic.csv",
+      "--input",
+      "csv",
+      "--basis",
+      "mass",
+      "--tolerance",
+      "0.1",
+      "--format",
+      "text"
+    ],
+    "exit": 0,
+    "stdout": "Brookvane Cascade — static mass audit\nBasis: kg | tolerance: 0.1 | overall: balanced\nsort: in=1000 out=1000 residual=0 bounds=[0,0] balanced\nrecover: in=300 out=300 residual=0 bounds=[0,0] balanced\n__network__: in=1000 out=1000 residual=0 bounds=[0,0] balanced\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "examples/synthetic.json",
+      "--format",
+      "json"
+    ],
+    "exit": 0,
+    "stdout": "{\n  \"schema_version\": 1,\n  \"basis\": \"mass\",\n  \"canonical_unit\": \"kg\",\n  \"tolerance\": 0.1,\n  \"overall\": \"balanced\",\n  \"topological_order\": [\n    \"sort\",\n    \"recover\"\n  ],\n  \"network\": {\n    \"id\": \"__network__\",\n    \"input\": {\n      \"nominal\": 1000.0,\n      \"lower\": 1000.0,\n      \"upper\": 1000.0\n    },\n    \"output\": {\n      \"nominal\": 1000.0,\n      \"lower\": 1000.0,\n      \"upper\": 1000.0\n    },\n    \"residual\": {\n      \"nominal\": 0.0,\n      \"lower\": 0.0,\n      \"upper\": 0.0\n    },\n    \"verdict\": \"balanced\"\n  },\n  \"nodes\": [\n    {\n      \"id\": \"sort\",\n      \"input\": {\n        \"nominal\": 1000.0,\n        \"lower\": 1000.0,\n        \"upper\": 1000.0\n      },\n      \"output\": {\n        \"nominal\": 1000.0,\n        \"lower\": 1000.0,\n        \"upper\": 1000.0\n      },\n      \"residual\": {\n        \"nominal\": 0.0,\n        \"lower\": 0.0,\n        \"upper\": 0.0\n      },\n      \"verdict\": \"balanced\"\n    },\n    {\n      \"id\": \"recover\",\n      \"input\": {\n        \"nominal\": 300.0,\n        \"lower\": 300.0,\n        \"upper\": 300.0\n      },\n      \"output\": {\n        \"nominal\": 300.0,\n        \"lower\": 300.0,\n        \"upper\": 300.0\n      },\n      \"residual\": {\n        \"nominal\": 0.0,\n        \"lower\": 0.0,\n        \"upper\": 0.0\n      },\n      \"verdict\": \"balanced\"\n    }\n  ],\n  \"flows\": [\n    {\n      \"id\": \"feed\",\n      \"from\": null,\n      \"to\": \"sort\",\n      \"original_quantity\": 1.0,\n      \"original_unit\": \"t\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 1000.0,\n        \"lower\": 1000.0,\n        \"upper\": 1000.0\n      }\n    },\n    {\n      \"id\": \"intermediate\",\n      \"from\": \"sort\",\n      \"to\": \"recover\",\n      \"original_quantity\": 300000.0,\n      \"original_unit\": \"g\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 300.0,\n        \"lower\": 300.0,\n        \"upper\": 300.0\n      }\n    },\n    {\n      \"id\": \"product_a\",\n      \"from\": \"sort\",\n      \"to\": null,\n      \"original_quantity\": 700.0,\n      \"original_unit\": \"kg\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 700.0,\n        \"lower\": 700.0,\n        \"upper\": 700.0\n      }\n    },\n    {\n      \"id\": \"product_b\",\n      \"from\": \"recover\",\n      \"to\": null,\n      \"original_quantity\": 250.0,\n      \"original_unit\": \"kg\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 250.0,\n        \"lower\": 250.0,\n        \"upper\": 250.0\n      }\n    },\n    {\n      \"id\": \"residual\",\n      \"from\": \"recover\",\n      \"to\": null,\n      \"original_quantity\": 50.0,\n      \"original_unit\": \"kg\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 50.0,\n        \"lower\": 50.0,\n        \"upper\": 50.0\n      }\n    }\n  ]\n}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "examples/uncertain.json",
+      "--format",
+      "json"
+    ],
+    "exit": 3,
+    "stdout": "{\n  \"schema_version\": 1,\n  \"basis\": \"mass_rate\",\n  \"canonical_unit\": \"kg/h\",\n  \"tolerance\": 0.1,\n  \"overall\": \"possible_balance\",\n  \"topological_order\": [\n    \"separate\"\n  ],\n  \"network\": {\n    \"id\": \"__network__\",\n    \"input\": {\n      \"nominal\": 99.99999999999999,\n      \"lower\": 98.99999999999999,\n      \"upper\": 100.99999999999999\n    },\n    \"output\": {\n      \"nominal\": 98.5,\n      \"lower\": 97.5,\n      \"upper\": 99.5\n    },\n    \"residual\": {\n      \"nominal\": 1.4999999999999858,\n      \"lower\": -0.5000000000000142,\n      \"upper\": 3.499999999999986\n    },\n    \"verdict\": \"possible_balance\"\n  },\n  \"nodes\": [\n    {\n      \"id\": \"separate\",\n      \"input\": {\n        \"nominal\": 99.99999999999999,\n        \"lower\": 98.99999999999999,\n        \"upper\": 100.99999999999999\n      },\n      \"output\": {\n        \"nominal\": 98.5,\n        \"lower\": 97.5,\n        \"upper\": 99.5\n      },\n      \"residual\": {\n        \"nominal\": 1.4999999999999858,\n        \"lower\": -0.5000000000000142,\n        \"upper\": 3.499999999999986\n      },\n      \"verdict\": \"possible_balance\"\n    }\n  ],\n  \"flows\": [\n    {\n      \"id\": \"feed\",\n      \"from\": null,\n      \"to\": \"separate\",\n      \"original_quantity\": 2.4,\n      \"original_unit\": \"t/d\",\n      \"original_uncertainty\": 0.024,\n      \"canonical\": {\n        \"nominal\": 99.99999999999999,\n        \"lower\": 98.99999999999999,\n        \"upper\": 100.99999999999999\n      }\n    },\n    {\n      \"id\": \"product\",\n      \"from\": \"separate\",\n      \"to\": null,\n      \"original_quantity\": 98.5,\n      \"original_unit\": \"kg/h\",\n      \"original_uncertainty\": 1.0,\n      \"canonical\": {\n        \"nominal\": 98.5,\n        \"lower\": 97.5,\n        \"upper\": 99.5\n      }\n    }\n  ]\n}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "examples/synthetic.csv",
+      "--input",
+      "csv",
+      "--basis",
+      "mass",
+      "--tolerance",
+      "0.1",
+      "--format",
+      "json"
+    ],
+    "exit": 0,
+    "stdout": "{\n  \"schema_version\": 1,\n  \"basis\": \"mass\",\n  \"canonical_unit\": \"kg\",\n  \"tolerance\": 0.1,\n  \"overall\": \"balanced\",\n  \"topological_order\": [\n    \"sort\",\n    \"recover\"\n  ],\n  \"network\": {\n    \"id\": \"__network__\",\n    \"input\": {\n      \"nominal\": 1000.0,\n      \"lower\": 1000.0,\n      \"upper\": 1000.0\n    },\n    \"output\": {\n      \"nominal\": 1000.0,\n      \"lower\": 1000.0,\n      \"upper\": 1000.0\n    },\n    \"residual\": {\n      \"nominal\": 0.0,\n      \"lower\": 0.0,\n      \"upper\": 0.0\n    },\n    \"verdict\": \"balanced\"\n  },\n  \"nodes\": [\n    {\n      \"id\": \"sort\",\n      \"input\": {\n        \"nominal\": 1000.0,\n        \"lower\": 1000.0,\n        \"upper\": 1000.0\n      },\n      \"output\": {\n        \"nominal\": 1000.0,\n        \"lower\": 1000.0,\n        \"upper\": 1000.0\n      },\n      \"residual\": {\n        \"nominal\": 0.0,\n        \"lower\": 0.0,\n        \"upper\": 0.0\n      },\n      \"verdict\": \"balanced\"\n    },\n    {\n      \"id\": \"recover\",\n      \"input\": {\n        \"nominal\": 300.0,\n        \"lower\": 300.0,\n        \"upper\": 300.0\n      },\n      \"output\": {\n        \"nominal\": 300.0,\n        \"lower\": 300.0,\n        \"upper\": 300.0\n      },\n      \"residual\": {\n        \"nominal\": 0.0,\n        \"lower\": 0.0,\n        \"upper\": 0.0\n      },\n      \"verdict\": \"balanced\"\n    }\n  ],\n  \"flows\": [\n    {\n      \"id\": \"feed\",\n      \"from\": null,\n      \"to\": \"sort\",\n      \"original_quantity\": 1.0,\n      \"original_unit\": \"t\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 1000.0,\n        \"lower\": 1000.0,\n        \"upper\": 1000.0\n      }\n    },\n    {\n      \"id\": \"intermediate\",\n      \"from\": \"sort\",\n      \"to\": \"recover\",\n      \"original_quantity\": 300000.0,\n      \"original_unit\": \"g\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 300.0,\n        \"lower\": 300.0,\n        \"upper\": 300.0\n      }\n    },\n    {\n      \"id\": \"product_a\",\n      \"from\": \"sort\",\n      \"to\": null,\n      \"original_quantity\": 700.0,\n      \"original_unit\": \"kg\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 700.0,\n        \"lower\": 700.0,\n        \"upper\": 700.0\n      }\n    },\n    {\n      \"id\": \"product_b\",\n      \"from\": \"recover\",\n      \"to\": null,\n      \"original_quantity\": 250.0,\n      \"original_unit\": \"kg\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 250.0,\n        \"lower\": 250.0,\n        \"upper\": 250.0\n      }\n    },\n    {\n      \"id\": \"residual\",\n      \"from\": \"recover\",\n      \"to\": null,\n      \"original_quantity\": 50.0,\n      \"original_unit\": \"kg\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 50.0,\n        \"lower\": 50.0,\n        \"upper\": 50.0\n      }\n    }\n  ]\n}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "examples/synthetic.json",
+      "--format",
+      "csv"
+    ],
+    "exit": 0,
+    "stdout": "scope,id,unit,tolerance,input_nominal,input_lower,input_upper,output_nominal,output_lower,output_upper,residual_nominal,residual_lower,residual_upper,verdict,effective_tolerance,relative_tolerance\nnode,sort,kg,0.1,1000,1000,1000,1000,1000,1000,0,0,0,balanced,0.1,0\nnode,recover,kg,0.1,300,300,300,300,300,300,0,0,0,balanced,0.1,0\nnetwork,__network__,kg,0.1,1000,1000,1000,1000,1000,1000,0,0,0,balanced,0.1,0\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "examples/uncertain.json",
+      "--format",
+      "csv"
+    ],
+    "exit": 3,
+    "stdout": "scope,id,unit,tolerance,input_nominal,input_lower,input_upper,output_nominal,output_lower,output_upper,residual_nominal,residual_lower,residual_upper,verdict,effective_tolerance,relative_tolerance\nnode,separate,kg/h,0.1,99.99999999999999,98.99999999999999,100.99999999999999,98.5,97.5,99.5,1.4999999999999858,-0.5000000000000142,3.499999999999986,possible_balance,0.1,0\nnetwork,__network__,kg/h,0.1,99.99999999999999,98.99999999999999,100.99999999999999,98.5,97.5,99.5,1.4999999999999858,-0.5000000000000142,3.499999999999986,possible_balance,0.1,0\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "examples/synthetic.csv",
+      "--input",
+      "csv",
+      "--basis",
+      "mass",
+      "--tolerance",
+      "0.1",
+      "--format",
+      "csv"
+    ],
+    "exit": 0,
+    "stdout": "scope,id,unit,tolerance,input_nominal,input_lower,input_upper,output_nominal,output_lower,output_upper,residual_nominal,residual_lower,residual_upper,verdict,effective_tolerance,relative_tolerance\nnode,sort,kg,0.1,1000,1000,1000,1000,1000,1000,0,0,0,balanced,0.1,0\nnode,recover,kg,0.1,300,300,300,300,300,300,0,0,0,balanced,0.1,0\nnetwork,__network__,kg,0.1,1000,1000,1000,1000,1000,1000,0,0,0,balanced,0.1,0\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "examples/synthetic.json",
+      "--format",
+      "flows-csv"
+    ],
+    "exit": 0,
+    "stdout": "id,from,to,original_quantity,original_unit,original_uncertainty,canonical_unit,canonical_nominal,canonical_lower,canonical_upper\nfeed,,sort,1,t,0,kg,1000,1000,1000\nintermediate,sort,recover,300000,g,0,kg,300,300,300\nproduct_a,sort,,700,kg,0,kg,700,700,700\nproduct_b,recover,,250,kg,0,kg,250,250,250\nresidual,recover,,50,kg,0,kg,50,50,50\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "examples/uncertain.json",
+      "--format",
+      "flows-csv"
+    ],
+    "exit": 3,
+    "stdout": "id,from,to,original_quantity,original_unit,original_uncertainty,canonical_unit,canonical_nominal,canonical_lower,canonical_upper\nfeed,,separate,2.4,t/d,0.024,kg/h,99.99999999999999,98.99999999999999,100.99999999999999\nproduct,separate,,98.5,kg/h,1,kg/h,98.5,97.5,99.5\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "examples/synthetic.csv",
+      "--input",
+      "csv",
+      "--basis",
+      "mass",
+      "--tolerance",
+      "0.1",
+      "--format",
+      "flows-csv"
+    ],
+    "exit": 0,
+    "stdout": "id,from,to,original_quantity,original_unit,original_uncertainty,canonical_unit,canonical_nominal,canonical_lower,canonical_upper\nfeed,,sort,1,t,0,kg,1000,1000,1000\nintermediate,sort,recover,300000,g,0,kg,300,300,300\nproduct_a,sort,,700,kg,0,kg,700,700,700\nproduct_b,recover,,250,kg,0,kg,250,250,250\nresidual,recover,,50,kg,0,kg,50,50,50\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "examples/synthetic.json",
+      "--format",
+      "dot"
+    ],
+    "exit": 0,
+    "stdout": "digraph brookvane_cascade {\n  rankdir=LR;\n  node [fontname=\"Helvetica\"];\n  edge [fontname=\"Helvetica\"];\n  n0 [shape=box, style=\"rounded,filled\", fillcolor=\"#d9f2e3\", color=\"#2e7d4f\", label=\"sort\\nresidual 0 kg\\nbalanced\"];\n  n1 [shape=box, style=\"rounded,filled\", fillcolor=\"#d9f2e3\", color=\"#2e7d4f\", label=\"recover\\nresidual 0 kg\\nbalanced\"];\n  supply0 [shape=ellipse, style=dashed, label=\"external supply\"];\n  supply0 -> n0 [label=\"feed: 1000 kg\"];\n  n0 -> n1 [label=\"intermediate: 300 kg\"];\n  destination2 [shape=ellipse, style=dashed, label=\"external destination\"];\n  n0 -> destination2 [label=\"product_a: 700 kg\"];\n  destination3 [shape=ellipse, style=dashed, label=\"external destination\"];\n  n1 -> destination3 [label=\"product_b: 250 kg\"];\n  destination4 [shape=ellipse, style=dashed, label=\"external destination\"];\n  n1 -> destination4 [label=\"residual: 50 kg\"];\n}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "examples/uncertain.json",
+      "--format",
+      "dot"
+    ],
+    "exit": 3,
+    "stdout": "digraph brookvane_cascade {\n  rankdir=LR;\n  node [fontname=\"Helvetica\"];\n  edge [fontname=\"Helvetica\"];\n  n0 [shape=box, style=\"rounded,filled\", fillcolor=\"#fff0c2\", color=\"#9a6b00\", label=\"separate\\nresidual 1.5 kg/h\\npossible_balance\"];\n  supply0 [shape=ellipse, style=dashed, label=\"external supply\"];\n  supply0 -> n0 [label=\"feed: 100 kg/h\"];\n  destination1 [shape=ellipse, style=dashed, label=\"external destination\"];\n  n0 -> destination1 [label=\"product: 98.5 kg/h\"];\n}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "examples/synthetic.csv",
+      "--input",
+      "csv",
+      "--basis",
+      "mass",
+      "--tolerance",
+      "0.1",
+      "--format",
+      "dot"
+    ],
+    "exit": 0,
+    "stdout": "digraph brookvane_cascade {\n  rankdir=LR;\n  node [fontname=\"Helvetica\"];\n  edge [fontname=\"Helvetica\"];\n  n0 [shape=box, style=\"rounded,filled\", fillcolor=\"#d9f2e3\", color=\"#2e7d4f\", label=\"sort\\nresidual 0 kg\\nbalanced\"];\n  n1 [shape=box, style=\"rounded,filled\", fillcolor=\"#d9f2e3\", color=\"#2e7d4f\", label=\"recover\\nresidual 0 kg\\nbalanced\"];\n  supply0 [shape=ellipse, style=dashed, label=\"external supply\"];\n  supply0 -> n0 [label=\"feed: 1000 kg\"];\n  n0 -> n1 [label=\"intermediate: 300 kg\"];\n  destination2 [shape=ellipse, style=dashed, label=\"external destination\"];\n  n0 -> destination2 [label=\"product_a: 700 kg\"];\n  destination3 [shape=ellipse, style=dashed, label=\"external destination\"];\n  n1 -> destination3 [label=\"product_b: 250 kg\"];\n  destination4 [shape=ellipse, style=dashed, label=\"external destination\"];\n  n1 -> destination4 [label=\"residual: 50 kg\"];\n}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "examples/synthetic.json",
+      "--format",
+      "mermaid"
+    ],
+    "exit": 0,
+    "stdout": "flowchart LR\n  classDef balanced fill:#d9f2e3,stroke:#2e7d4f,color:#111\n  classDef possible_balance fill:#fff0c2,stroke:#9a6b00,color:#111\n  classDef unbalanced fill:#f8d7da,stroke:#b02a37,color:#111\n  n0[\"sort<br/>residual 0 kg<br/>balanced\"]:::balanced\n  n1[\"recover<br/>residual 0 kg<br/>balanced\"]:::balanced\n  supply0([\"external supply\"])\n  supply0 -->|\"feed: 1000 kg\"| n0\n  n0 -->|\"intermediate: 300 kg\"| n1\n  destination2([\"external destination\"])\n  n0 -->|\"product_a: 700 kg\"| destination2\n  destination3([\"external destination\"])\n  n1 -->|\"product_b: 250 kg\"| destination3\n  destination4([\"external destination\"])\n  n1 -->|\"residual: 50 kg\"| destination4\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "examples/uncertain.json",
+      "--format",
+      "mermaid"
+    ],
+    "exit": 3,
+    "stdout": "flowchart LR\n  classDef balanced fill:#d9f2e3,stroke:#2e7d4f,color:#111\n  classDef possible_balance fill:#fff0c2,stroke:#9a6b00,color:#111\n  classDef unbalanced fill:#f8d7da,stroke:#b02a37,color:#111\n  n0[\"separate<br/>residual 1.5 kg/h<br/>possible_balance\"]:::possible_balance\n  supply0([\"external supply\"])\n  supply0 -->|\"feed: 100 kg/h\"| n0\n  destination1([\"external destination\"])\n  n0 -->|\"product: 98.5 kg/h\"| destination1\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "examples/synthetic.csv",
+      "--input",
+      "csv",
+      "--basis",
+      "mass",
+      "--tolerance",
+      "0.1",
+      "--format",
+      "mermaid"
+    ],
+    "exit": 0,
+    "stdout": "flowchart LR\n  classDef balanced fill:#d9f2e3,stroke:#2e7d4f,color:#111\n  classDef possible_balance fill:#fff0c2,stroke:#9a6b00,color:#111\n  classDef unbalanced fill:#f8d7da,stroke:#b02a37,color:#111\n  n0[\"sort<br/>residual 0 kg<br/>balanced\"]:::balanced\n  n1[\"recover<br/>residual 0 kg<br/>balanced\"]:::balanced\n  supply0([\"external supply\"])\n  supply0 -->|\"feed: 1000 kg\"| n0\n  n0 -->|\"intermediate: 300 kg\"| n1\n  destination2([\"external destination\"])\n  n0 -->|\"product_a: 700 kg\"| destination2\n  destination3([\"external destination\"])\n  n1 -->|\"product_b: 250 kg\"| destination3\n  destination4([\"external destination\"])\n  n1 -->|\"residual: 50 kg\"| destination4\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "validate",
+      "examples/synthetic.json"
+    ],
+    "exit": 0,
+    "stdout": "valid model: 2 processes, 5 flows; overall: balanced\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "convert",
+      "examples/synthetic.json"
+    ],
+    "exit": 0,
+    "stdout": "{\n  \"schema_version\": 1,\n  \"basis\": \"mass\",\n  \"tolerance\": 0.1,\n  \"nodes\": [\n    {\n      \"id\": \"sort\"\n    },\n    {\n      \"id\": \"recover\"\n    }\n  ],\n  \"flows\": [\n    {\n      \"id\": \"feed\",\n      \"from\": null,\n      \"to\": \"sort\",\n      \"quantity\": 1.0,\n      \"unit\": \"t\",\n      \"uncertainty\": 0.0\n    },\n    {\n      \"id\": \"product_a\",\n      \"from\": \"sort\",\n      \"to\": null,\n      \"quantity\": 700.0,\n      \"unit\": \"kg\",\n      \"uncertainty\": 0.0\n    },\n    {\n      \"id\": \"intermediate\",\n      \"from\": \"sort\",\n      \"to\": \"recover\",\n      \"quantity\": 300000.0,\n      \"unit\": \"g\",\n      \"uncertainty\": 0.0\n    },\n    {\n      \"id\": \"product_b\",\n      \"from\": \"recover\",\n      \"to\": null,\n      \"quantity\": 250.0,\n      \"unit\": \"kg\",\n      \"uncertainty\": 0.0\n    },\n    {\n      \"id\": \"residual\",\n      \"from\": \"recover\",\n      \"to\": null,\n      \"quantity\": 50.0,\n      \"unit\": \"kg\",\n      \"uncertainty\": 0.0\n    }\n  ]\n}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "examples/synthetic.json",
+      "--relative-tolerance",
+      "0.01",
+      "--format",
+      "json"
+    ],
+    "exit": 0,
+    "stdout": "{\n  \"schema_version\": 1,\n  \"basis\": \"mass\",\n  \"canonical_unit\": \"kg\",\n  \"tolerance\": 0.1,\n  \"relative_tolerance\": 0.01,\n  \"overall\": \"balanced\",\n  \"topological_order\": [\n    \"sort\",\n    \"recover\"\n  ],\n  \"network\": {\n    \"id\": \"__network__\",\n    \"input\": {\n      \"nominal\": 1000.0,\n      \"lower\": 1000.0,\n      \"upper\": 1000.0\n    },\n    \"output\": {\n      \"nominal\": 1000.0,\n      \"lower\": 1000.0,\n      \"upper\": 1000.0\n    },\n    \"residual\": {\n      \"nominal\": 0.0,\n      \"lower\": 0.0,\n      \"upper\": 0.0\n    },\n    \"verdict\": \"balanced\",\n    \"effective_tolerance\": 10.1\n  },\n  \"nodes\": [\n    {\n      \"id\": \"sort\",\n      \"input\": {\n        \"nominal\": 1000.0,\n        \"lower\": 1000.0,\n        \"upper\": 1000.0\n      },\n      \"output\": {\n        \"nominal\": 1000.0,\n        \"lower\": 1000.0,\n        \"upper\": 1000.0\n      },\n      \"residual\": {\n        \"nominal\": 0.0,\n        \"lower\": 0.0,\n        \"upper\": 0.0\n      },\n      \"verdict\": \"balanced\",\n      \"effective_tolerance\": 10.1\n    },\n    {\n      \"id\": \"recover\",\n      \"input\": {\n        \"nominal\": 300.0,\n        \"lower\": 300.0,\n        \"upper\": 300.0\n      },\n      \"output\": {\n        \"nominal\": 300.0,\n        \"lower\": 300.0,\n        \"upper\": 300.0\n      },\n      \"residual\": {\n        \"nominal\": 0.0,\n        \"lower\": 0.0,\n        \"upper\": 0.0\n      },\n      \"verdict\": \"balanced\",\n      \"effective_tolerance\": 3.1\n    }\n  ],\n  \"flows\": [\n    {\n      \"id\": \"feed\",\n      \"from\": null,\n      \"to\": \"sort\",\n      \"original_quantity\": 1.0,\n      \"original_unit\": \"t\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 1000.0,\n        \"lower\": 1000.0,\n        \"upper\": 1000.0\n      }\n    },\n    {\n      \"id\": \"intermediate\",\n      \"from\": \"sort\",\n      \"to\": \"recover\",\n      \"original_quantity\": 300000.0,\n      \"original_unit\": \"g\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 300.0,\n        \"lower\": 300.0,\n        \"upper\": 300.0\n      }\n    },\n    {\n      \"id\": \"product_a\",\n      \"from\": \"sort\",\n      \"to\": null,\n      \"original_quantity\": 700.0,\n      \"original_unit\": \"kg\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 700.0,\n        \"lower\": 700.0,\n        \"upper\": 700.0\n      }\n    },\n    {\n      \"id\": \"product_b\",\n      \"from\": \"recover\",\n      \"to\": null,\n      \"original_quantity\": 250.0,\n      \"original_unit\": \"kg\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 250.0,\n        \"lower\": 250.0,\n        \"upper\": 250.0\n      }\n    },\n    {\n      \"id\": \"residual\",\n      \"from\": \"recover\",\n      \"to\": null,\n      \"original_quantity\": 50.0,\n      \"original_unit\": \"kg\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 50.0,\n        \"lower\": 50.0,\n        \"upper\": 50.0\n      }\n    }\n  ]\n}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "validate",
+      "examples/uncertain.json"
+    ],
+    "exit": 0,
+    "stdout": "valid model: 1 processes, 2 flows; overall: possible_balance\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "convert",
+      "examples/uncertain.json"
+    ],
+    "exit": 0,
+    "stdout": "{\n  \"schema_version\": 1,\n  \"basis\": \"mass_rate\",\n  \"tolerance\": 0.1,\n  \"nodes\": [\n    {\n      \"id\": \"separate\"\n    }\n  ],\n  \"flows\": [\n    {\n      \"id\": \"feed\",\n      \"from\": null,\n      \"to\": \"separate\",\n      \"quantity\": 2.4,\n      \"unit\": \"t/d\",\n      \"uncertainty\": 0.024\n    },\n    {\n      \"id\": \"product\",\n      \"from\": \"separate\",\n      \"to\": null,\n      \"quantity\": 98.5,\n      \"unit\": \"kg/h\",\n      \"uncertainty\": 1.0\n    }\n  ]\n}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "examples/uncertain.json",
+      "--relative-tolerance",
+      "0.01",
+      "--format",
+      "json"
+    ],
+    "exit": 3,
+    "stdout": "{\n  \"schema_version\": 1,\n  \"basis\": \"mass_rate\",\n  \"canonical_unit\": \"kg/h\",\n  \"tolerance\": 0.1,\n  \"relative_tolerance\": 0.01,\n  \"overall\": \"possible_balance\",\n  \"topological_order\": [\n    \"separate\"\n  ],\n  \"network\": {\n    \"id\": \"__network__\",\n    \"input\": {\n      \"nominal\": 99.99999999999999,\n      \"lower\": 98.99999999999999,\n      \"upper\": 100.99999999999999\n    },\n    \"output\": {\n      \"nominal\": 98.5,\n      \"lower\": 97.5,\n      \"upper\": 99.5\n    },\n    \"residual\": {\n      \"nominal\": 1.4999999999999858,\n      \"lower\": -0.5000000000000142,\n      \"upper\": 3.499999999999986\n    },\n    \"verdict\": \"possible_balance\",\n    \"effective_tolerance\": 1.0999999999999999\n  },\n  \"nodes\": [\n    {\n      \"id\": \"separate\",\n      \"input\": {\n        \"nominal\": 99.99999999999999,\n        \"lower\": 98.99999999999999,\n        \"upper\": 100.99999999999999\n      },\n      \"output\": {\n        \"nominal\": 98.5,\n        \"lower\": 97.5,\n        \"upper\": 99.5\n      },\n      \"residual\": {\n        \"nominal\": 1.4999999999999858,\n        \"lower\": -0.5000000000000142,\n        \"upper\": 3.499999999999986\n      },\n      \"verdict\": \"possible_balance\",\n      \"effective_tolerance\": 1.0999999999999999\n    }\n  ],\n  \"flows\": [\n    {\n      \"id\": \"feed\",\n      \"from\": null,\n      \"to\": \"separate\",\n      \"original_quantity\": 2.4,\n      \"original_unit\": \"t/d\",\n      \"original_uncertainty\": 0.024,\n      \"canonical\": {\n        \"nominal\": 99.99999999999999,\n        \"lower\": 98.99999999999999,\n        \"upper\": 100.99999999999999\n      }\n    },\n    {\n      \"id\": \"product\",\n      \"from\": \"separate\",\n      \"to\": null,\n      \"original_quantity\": 98.5,\n      \"original_unit\": \"kg/h\",\n      \"original_uncertainty\": 1.0,\n      \"canonical\": {\n        \"nominal\": 98.5,\n        \"lower\": 97.5,\n        \"upper\": 99.5\n      }\n    }\n  ]\n}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "convert",
+      "examples/synthetic.csv",
+      "--input",
+      "csv",
+      "--basis",
+      "mass",
+      "--tolerance",
+      "0.1"
+    ],
+    "exit": 0,
+    "stdout": "{\n  \"schema_version\": 1,\n  \"basis\": \"mass\",\n  \"tolerance\": 0.1,\n  \"nodes\": [\n    {\n      \"id\": \"recover\"\n    },\n    {\n      \"id\": \"sort\"\n    }\n  ],\n  \"flows\": [\n    {\n      \"id\": \"feed\",\n      \"from\": null,\n      \"to\": \"sort\",\n      \"quantity\": 1.0,\n      \"unit\": \"t\",\n      \"uncertainty\": 0.0\n    },\n    {\n      \"id\": \"product_a\",\n      \"from\": \"sort\",\n      \"to\": null,\n      \"quantity\": 700.0,\n      \"unit\": \"kg\",\n      \"uncertainty\": 0.0\n    },\n    {\n      \"id\": \"intermediate\",\n      \"from\": \"sort\",\n      \"to\": \"recover\",\n      \"quantity\": 300000.0,\n      \"unit\": \"g\",\n      \"uncertainty\": 0.0\n    },\n    {\n      \"id\": \"product_b\",\n      \"from\": \"recover\",\n      \"to\": null,\n      \"quantity\": 250.0,\n      \"unit\": \"kg\",\n      \"uncertainty\": 0.0\n    },\n    {\n      \"id\": \"residual\",\n      \"from\": \"recover\",\n      \"to\": null,\n      \"quantity\": 50.0,\n      \"unit\": \"kg\",\n      \"uncertainty\": 0.0\n    }\n  ]\n}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "schema",
+      "--schema",
+      "1"
+    ],
+    "exit": 0,
+    "stdout": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"Brookvane Cascade model v1\",\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\"schema_version\", \"basis\", \"tolerance\", \"nodes\", \"flows\"],\n  \"properties\": {\n    \"schema_version\": {\"const\": 1},\n    \"basis\": {\"enum\": [\"mass\", \"mass_rate\"]},\n    \"tolerance\": {\"type\": \"number\", \"minimum\": 0},\n    \"relative_tolerance\": {\"type\": \"number\", \"minimum\": 0, \"default\": 0, \"description\": \"Additional tolerance as a fraction of the larger nominal input or output total of each balance.\"},\n    \"nodes\": {\"type\": \"array\", \"minItems\": 1, \"items\": {\n      \"type\": \"object\",\n      \"additionalProperties\": false,\n      \"required\": [\"id\"],\n      \"properties\": {\"id\": {\"$ref\": \"#/$defs/id\"}}\n    }},\n    \"flows\": {\"type\": \"array\", \"minItems\": 1, \"items\": {\n      \"type\": \"object\",\n      \"additionalProperties\": false,\n      \"required\": [\"id\", \"from\", \"to\", \"quantity\", \"unit\"],\n      \"properties\": {\n        \"id\": {\"$ref\": \"#/$defs/id\"},\n        \"from\": {\"anyOf\": [{\"$ref\": \"#/$defs/id\"}, {\"type\": \"null\"}]},\n        \"to\": {\"anyOf\": [{\"$ref\": \"#/$defs/id\"}, {\"type\": \"null\"}]},\n        \"quantity\": {\"type\": \"number\", \"minimum\": 0},\n        \"uncertainty\": {\"type\": \"number\", \"minimum\": 0, \"default\": 0},\n        \"unit\": {\"enum\": [\"g\", \"kg\", \"t\", \"g/h\", \"kg/h\", \"t/h\", \"kg/d\", \"t/d\"]}\n      }\n    }}\n  },\n  \"$defs\": {\n    \"id\": {\"type\": \"string\", \"pattern\": \"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$\"}\n  },\n  \"allOf\": [\n    {\n      \"if\": {\"properties\": {\"basis\": {\"const\": \"mass\"}}},\n      \"then\": {\"properties\": {\"flows\": {\"items\": {\"properties\": {\"unit\": {\"enum\": [\"g\", \"kg\", \"t\"]}}}}}},\n      \"else\": {\"properties\": {\"flows\": {\"items\": {\"properties\": {\"unit\": {\"enum\": [\"g/h\", \"kg/h\", \"t/h\", \"kg/d\", \"t/d\"]}}}}}}\n    }\n  ]\n}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "-",
+      "--format",
+      "json"
+    ],
+    "stdin": "{\"schema_version\": 1, \"basis\": \"mass\", \"tolerance\": 0.1, \"nodes\": [{\"id\": \"sort\"}, {\"id\": \"recover\"}], \"flows\": [{\"id\": \"feed\", \"from\": null, \"to\": \"sort\", \"quantity\": 1, \"unit\": \"t\"}, {\"id\": \"product_a\", \"from\": \"sort\", \"to\": null, \"quantity\": 700, \"unit\": \"kg\"}, {\"id\": \"intermediate\", \"from\": \"sort\", \"to\": \"recover\", \"quantity\": 300000, \"unit\": \"g\"}, {\"id\": \"product_b\", \"from\": \"recover\", \"to\": null, \"quantity\": 250, \"unit\": \"kg\"}, {\"id\": \"residual\", \"from\": \"recover\", \"to\": null, \"quantity\": 40, \"unit\": \"kg\"}]}",
+    "name": "unbalanced",
+    "exit": 1,
+    "stdout": "{\n  \"schema_version\": 1,\n  \"basis\": \"mass\",\n  \"canonical_unit\": \"kg\",\n  \"tolerance\": 0.1,\n  \"overall\": \"unbalanced\",\n  \"topological_order\": [\n    \"sort\",\n    \"recover\"\n  ],\n  \"network\": {\n    \"id\": \"__network__\",\n    \"input\": {\n      \"nominal\": 1000.0,\n      \"lower\": 1000.0,\n      \"upper\": 1000.0\n    },\n    \"output\": {\n      \"nominal\": 990.0,\n      \"lower\": 990.0,\n      \"upper\": 990.0\n    },\n    \"residual\": {\n      \"nominal\": 10.0,\n      \"lower\": 10.0,\n      \"upper\": 10.0\n    },\n    \"verdict\": \"unbalanced\"\n  },\n  \"nodes\": [\n    {\n      \"id\": \"sort\",\n      \"input\": {\n        \"nominal\": 1000.0,\n        \"lower\": 1000.0,\n        \"upper\": 1000.0\n      },\n      \"output\": {\n        \"nominal\": 1000.0,\n        \"lower\": 1000.0,\n        \"upper\": 1000.0\n      },\n      \"residual\": {\n        \"nominal\": 0.0,\n        \"lower\": 0.0,\n        \"upper\": 0.0\n      },\n      \"verdict\": \"balanced\"\n    },\n    {\n      \"id\": \"recover\",\n      \"input\": {\n        \"nominal\": 300.0,\n        \"lower\": 300.0,\n        \"upper\": 300.0\n      },\n      \"output\": {\n        \"nominal\": 290.0,\n        \"lower\": 290.0,\n        \"upper\": 290.0\n      },\n      \"residual\": {\n        \"nominal\": 10.0,\n        \"lower\": 10.0,\n        \"upper\": 10.0\n      },\n      \"verdict\": \"unbalanced\"\n    }\n  ],\n  \"flows\": [\n    {\n      \"id\": \"feed\",\n      \"from\": null,\n      \"to\": \"sort\",\n      \"original_quantity\": 1.0,\n      \"original_unit\": \"t\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 1000.0,\n        \"lower\": 1000.0,\n        \"upper\": 1000.0\n      }\n    },\n    {\n      \"id\": \"intermediate\",\n      \"from\": \"sort\",\n      \"to\": \"recover\",\n      \"original_quantity\": 300000.0,\n      \"original_unit\": \"g\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 300.0,\n        \"lower\": 300.0,\n        \"upper\": 300.0\n      }\n    },\n    {\n      \"id\": \"product_a\",\n      \"from\": \"sort\",\n      \"to\": null,\n      \"original_quantity\": 700.0,\n      \"original_unit\": \"kg\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 700.0,\n        \"lower\": 700.0,\n        \"upper\": 700.0\n      }\n    },\n    {\n      \"id\": \"product_b\",\n      \"from\": \"recover\",\n      \"to\": null,\n      \"original_quantity\": 250.0,\n      \"original_unit\": \"kg\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 250.0,\n        \"lower\": 250.0,\n        \"upper\": 250.0\n      }\n    },\n    {\n      \"id\": \"residual\",\n      \"from\": \"recover\",\n      \"to\": null,\n      \"original_quantity\": 40.0,\n      \"original_unit\": \"kg\",\n      \"original_uncertainty\": 0.0,\n      \"canonical\": {\n        \"nominal\": 40.0,\n        \"lower\": 40.0,\n        \"upper\": 40.0\n      }\n    }\n  ]\n}\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "audit",
+      "-",
+      "--format",
+      "json"
+    ],
+    "stdin": "{\"schema_version\": 1, \"basis\": \"mass\", \"tolerance\": 0.1, \"nodes\": [{\"id\": \"sort\"}, {\"id\": \"recover\"}], \"flows\": [{\"id\": \"feed\", \"from\": null, \"to\": \"sort\", \"quantity\": 1, \"unit\": \"t\", \"class\": \"product\"}, {\"id\": \"product_a\", \"from\": \"sort\", \"to\": null, \"quantity\": 700, \"unit\": \"kg\"}, {\"id\": \"intermediate\", \"from\": \"sort\", \"to\": \"recover\", \"quantity\": 300000, \"unit\": \"g\"}, {\"id\": \"product_b\", \"from\": \"recover\", \"to\": null, \"quantity\": 250, \"unit\": \"kg\"}, {\"id\": \"residual\", \"from\": \"recover\", \"to\": null, \"quantity\": 50, \"unit\": \"kg\"}]}",
+    "name": "v1_new_field",
+    "exit": 2,
+    "stdout": "",
+    "stderr": "error: invalid JSON: unknown field `class`, expected one of `id`, `from`, `to`, `quantity`, `unit`, `uncertainty` at line 1 column 191\n"
+  },
+  {
+    "args": [
+      "audit",
+      "-",
+      "--format",
+      "json"
+    ],
+    "stdin": "{\"schema_version\": 1, \"basis\": \"mass\", \"tolerance\": 0.1, \"nodes\": [{\"id\": \"sort\"}, {\"id\": \"recover\"}], \"flows\": [{\"id\": \"feed\", \"from\": null, \"to\": \"sort\", \"quantity\": 1, \"unit\": \"t\", \"class\": null}, {\"id\": \"product_a\", \"from\": \"sort\", \"to\": null, \"quantity\": 700, \"unit\": \"kg\"}, {\"id\": \"intermediate\", \"from\": \"sort\", \"to\": \"recover\", \"quantity\": 300000, \"unit\": \"g\"}, {\"id\": \"product_b\", \"from\": \"recover\", \"to\": null, \"quantity\": 250, \"unit\": \"kg\"}, {\"id\": \"residual\", \"from\": \"recover\", \"to\": null, \"quantity\": 50, \"unit\": \"kg\"}]}",
+    "name": "v1_null_new_field",
+    "exit": 2,
+    "stdout": "",
+    "stderr": "error: invalid JSON: unknown field `class`, expected one of `id`, `from`, `to`, `quantity`, `unit`, `uncertainty` at line 1 column 191\n"
+  },
+  {
+    "args": [
+      "audit",
+      "-",
+      "--format",
+      "json"
+    ],
+    "stdin": "{\"schema_version\": 1, \"basis\": \"mass\", \"tolerance\": 0.1, \"nodes\": [{\"id\": \"sort\", \"kind\": \"process\"}, {\"id\": \"recover\"}], \"flows\": [{\"id\": \"feed\", \"from\": null, \"to\": \"sort\", \"quantity\": 1, \"unit\": \"t\"}, {\"id\": \"product_a\", \"from\": \"sort\", \"to\": null, \"quantity\": 700, \"unit\": \"kg\"}, {\"id\": \"intermediate\", \"from\": \"sort\", \"to\": \"recover\", \"quantity\": 300000, \"unit\": \"g\"}, {\"id\": \"product_b\", \"from\": \"recover\", \"to\": null, \"quantity\": 250, \"unit\": \"kg\"}, {\"id\": \"residual\", \"from\": \"recover\", \"to\": null, \"quantity\": 50, \"unit\": \"kg\"}]}",
+    "name": "v1_node_kind",
+    "exit": 2,
+    "stdout": "",
+    "stderr": "error: invalid JSON: unknown field `kind`, expected `id` at line 1 column 88\n"
+  },
+  {
+    "args": [
+      "audit",
+      "-",
+      "--format",
+      "json"
+    ],
+    "stdin": "{\"schema_version\": 1, \"basis\": \"mass\", \"tolerance\": 0.1, \"nodes\": [{\"id\": \"sort\"}, {\"id\": \"recover\"}], \"flows\": [{\"id\": \"feed\", \"from\": null, \"to\": \"sort\", \"quantity\": 1, \"unit\": \"t\"}, {\"id\": \"product_a\", \"from\": \"sort\", \"to\": null, \"quantity\": 700, \"unit\": \"kg\"}, {\"id\": \"intermediate\", \"from\": \"sort\", \"to\": \"recover\", \"quantity\": 300000, \"unit\": \"g\"}, {\"id\": \"product_b\", \"from\": \"recover\", \"to\": null, \"quantity\": 250, \"unit\": \"kg\"}, {\"id\": \"residual\", \"from\": \"recover\", \"to\": \"sort\", \"quantity\": 50, \"unit\": \"kg\"}]}",
+    "name": "cycle",
+    "exit": 2,
+    "stdout": "",
+    "stderr": "error: cycle detected: recycle loops require a different dynamic model; nodes in or downstream of cycles: recover, sort\n"
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "profile_format": 1,
+  "id": "batteries",
+  "kind": "sector",
+  "name": "Batteries and electronics",
+  "version": "2027.01.02",
+  "as_of": "2027-01-02",
+  "disclaimer": "Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
+  "flow_classes": [
+    "primary_material",
+    "secondary_material",
+    "product",
+    "preparation_for_reuse",
+    "recycling",
+    "other_recovery",
+    "storage",
+    "landfill"
+  ],
+  "regulations": [],
+  "regulation_refs": [
+    "eu-batteries-2023-1542",
+    "eu-batteries-due-diligence",
+    "eu-black-mass-2025-934",
+    "eu-wsr-2024-1157",
+    "eu-ied-2024-1785",
+    "eu-elv-2026-1738",
+    "cn-hj-1259",
+    "us-tri",
+    "us-tsca-pfas",
+    "us-obbba",
+    "ru-89-fz"
+  ],
+  "metrics": [
+    "recycled_cobalt_share",
+    "recycled_lithium_share",
+    "recycled_nickel_share",
+    "recycled_lead_share",
+    "collected_battery_mass",
+    "electronics_waste_mass",
+    "precious_and_critical_metal_content"
+  ],
+  "payment_rates": [],
+  "pending_regulatory": []
+}

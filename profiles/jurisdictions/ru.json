@@ -1,0 +1,700 @@
+{
+  "profile_format": 1,
+  "id": "ru",
+  "kind": "jurisdiction",
+  "name": "Russia",
+  "version": "2027.01.02",
+  "as_of": "2027-01-02",
+  "disclaimer": "Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
+  "flow_classes": [],
+  "regulations": [
+    {
+      "id": "ru-89-fz",
+      "title": "Production and consumption waste",
+      "citation": "Federal Law No. 89-FZ; Federal Law No. 268-FZ of 14.07.2022; Federal Law No. 465-FZ of 28.12.2026",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Secondary resources are waste or parts of waste suitable for reuse or energy recovery; secondary raw materials are accounted for separately as products. Accumulation: up to and including 11 months; storage: more than 11 months unless otherwise provided by law. Article 13.5: municipal solid waste information system; Article 14.3: hazard class I and II waste information system; Article 24.3: waste from used products information system.",
+      "source_url": "http://publication.pravo.gov.ru/document/0001202207140034",
+      "additional_sources": [
+        "https://rpn.gov.ru/upload/iblock/138/kendddrf0fsv00wrbbs73t8b0b0u0hg2/Federalnyy-zakon-ot-24.06.1998-N-89_FZ-_red.-ot-26.12.2024_-Ob-otkhodakh-proizvodstva-i-potrebleniya-_s-izm.-i-dop._-vstup.-v-silu-s-01.07.2025_.pdf",
+        "http://publication.pravo.gov.ru/document/0001202612280109"
+      ],
+      "source_provenance": [
+        "verification-final",
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "waste_mass",
+        "waste_operation",
+        "secondary_resources",
+        "accumulation_duration",
+        "state_information_system_records"
+      ],
+      "flow_classes": [
+        "secondary_material",
+        "preparation_for_reuse",
+        "recycling",
+        "other_recovery",
+        "energy_recovery",
+        "storage",
+        "landfill"
+      ],
+      "milestones": [
+        {
+          "date": "2028-01-01",
+          "description": "Most provisions of Federal Law No. 465-FZ of 28.12.2026 apply."
+        }
+      ]
+    },
+    {
+      "id": "ru-89-fz-17-1",
+      "title": "Landfill ban for secondary resources",
+      "citation": "Federal Law No. 89-FZ, Article 17.1(2); Federal Law No. 268-FZ",
+      "status": "adopted_not_yet_applicable",
+      "effective_date": "2030-01-01",
+      "summary": "General ban on landfilling secondary resources.",
+      "source_url": "http://publication.pravo.gov.ru/document/0001202207140034",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "secondary_resource_landfilled_mass"
+      ],
+      "flow_classes": [
+        "landfill",
+        "secondary_material"
+      ]
+    },
+    {
+      "id": "ru-1589-r",
+      "title": "Waste prohibited from landfilling",
+      "citation": "Government Order No. 1589-r of 25.07.2017",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Current list of waste types whose landfilling is already prohibited.",
+      "source_url": "http://publication.pravo.gov.ru/document/0001201708020001",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "waste_identifier",
+        "landfilled_mass"
+      ],
+      "flow_classes": [
+        "landfill"
+      ]
+    },
+    {
+      "id": "ru-mnr-227",
+      "title": "Waste accounting",
+      "citation": "Ministry of Natural Resources Order No. 227 of 16.04.2026, Justice Ministry No. 86726",
+      "status": "in_force",
+      "effective_date": "2026-09-01",
+      "summary": "Replaces Order No. 1028, which applied until 31.08.2026. Records within 10 working days; for certain continuous or multi-stage processes and separate subdivisions, within one month (paragraph 10). Three decimal places; four only for generated waste below 0.001 t (paragraph 12). Monthly, quarterly, half-year and annual summaries no later than the last day of the following month (paragraph 13).",
+      "source_url": "http://publication.pravo.gov.ru/document/0001202605300010",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "generated_waste_mass",
+        "received_waste_mass",
+        "treated_waste_mass",
+        "recovered_waste_mass",
+        "transferred_waste_mass",
+        "disposed_waste_mass",
+        "record_date"
+      ],
+      "flow_classes": [
+        "preparation_for_reuse",
+        "recycling",
+        "other_recovery",
+        "energy_recovery",
+        "incineration",
+        "landfill",
+        "storage",
+        "loss",
+        "unknown_destination"
+      ],
+      "valid_until": "2032-09-01"
+    },
+    {
+      "id": "ru-waste-permits-2026",
+      "title": "Waste passports, hazard classification and waste disposal limits",
+      "citation": "Ministry of Natural Resources Orders No. 286 of 15.05.2026, No. 246 of 23.04.2026, No. 228 of 16.04.2026, No. 194 of 08.04.2026",
+      "status": "in_force",
+      "effective_date": "2026-09-01",
+      "summary": "Orders applicable from 01.09.2026: No. 286 waste passports; No. 246 hazard class; No. 228 methodological guidance on waste generation standards and disposal limits; No. 194 such standards and limits within integrated environmental permits. Publication details verified; detailed content not reviewed.",
+      "source_url": "http://publication.pravo.gov.ru/document/0001202606020047",
+      "additional_sources": [
+        "http://publication.pravo.gov.ru/document/0001202606010064",
+        "http://publication.pravo.gov.ru/document/0001202606020040",
+        "http://publication.pravo.gov.ru/document/0001202605300003"
+      ],
+      "source_provenance": [
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "waste_passport",
+        "hazard_category",
+        "waste_generation_standards",
+        "disposal_limits"
+      ],
+      "flow_classes": [
+        "preparation_for_reuse",
+        "recycling",
+        "other_recovery",
+        "energy_recovery",
+        "incineration",
+        "landfill",
+        "storage",
+        "loss",
+        "unknown_destination"
+      ]
+    },
+    {
+      "id": "ru-2tp-614",
+      "title": "Statistical form 2-TP (waste)",
+      "citation": "Rosstat Order No. 614 of 06.11.2025",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Section I columns: A row, B name, C FKKO, D hazard class, 1-29. Columns 25-26 cover transfers to own facilities only in other municipalities or regions. Column 29 = 1 + 2 + 3 + 6 + 8 - 9 - 10 - 13 - 28 - (14 + 15 + 17 + 19 + 21 + 23) - 25. Form rounding: one decimal for classes IV-V, three for classes I-III. Electronic submission only.",
+      "source_url": "https://rpn.gov.ru/upload/iblock/a4a/2k4tvjsrgmagc97vjdizp3fechhcnidt/Prikaz-Rosstata-ot-06.11.2025-N-614-Ob-utverzhdenii-formy-fe.pdf",
+      "additional_sources": [
+        "https://rpn.gov.ru/activity/reports-receiving/",
+        "https://rpn.gov.ru/regions/59/for_users/report/2tp-waste/"
+      ],
+      "source_provenance": [
+        "verification-final",
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "opening_waste_mass",
+        "generated_waste_mass",
+        "fkko",
+        "hazard_category",
+        "received_waste_mass",
+        "treated_waste_mass",
+        "recovered_waste_mass",
+        "neutralized_waste_mass",
+        "transferred_waste_mass",
+        "landfilled_waste_mass",
+        "closing_waste_mass"
+      ],
+      "flow_classes": [
+        "preparation_for_reuse",
+        "recycling",
+        "other_recovery",
+        "energy_recovery",
+        "incineration",
+        "landfill",
+        "storage",
+        "loss",
+        "unknown_destination"
+      ],
+      "milestones": [
+        {
+          "date": "2027-02-01",
+          "description": "Submit 2-TP (waste) for 2026."
+        }
+      ]
+    },
+    {
+      "id": "ru-epr-packaging",
+      "title": "Extended producer responsibility for packaging",
+      "citation": "Federal Law No. 451-FZ of 04.08.2023, Article 7(5); Federal Law No. 89-FZ, Article 24.2(4)",
+      "status": "in_force",
+      "effective_date": "2025-01-01",
+      "summary": "Packaging recycling target: 55% for 2025, 75% for 2026, 100% from 01.01.2027. Targets and tariffs follow the year the goods or packaging were produced, not the reporting year. Reporting and environmental fee payment by 15 April.",
+      "source_url": "http://publication.pravo.gov.ru/document/0001202308040061",
+      "additional_sources": [
+        "https://rpn.gov.ru/upload/iblock/138/kendddrf0fsv00wrbbs73t8b0b0u0hg2/Federalnyy-zakon-ot-24.06.1998-N-89_FZ-_red.-ot-26.12.2024_-Ob-otkhodakh-proizvodstva-i-potrebleniya-_s-izm.-i-dop._-vstup.-v-silu-s-01.07.2025_.pdf",
+        "https://rpn.gov.ru/activity/reports-receiving/"
+      ],
+      "source_provenance": [
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "packaging_placed_on_market_mass",
+        "production_year",
+        "epr_recycling_target",
+        "recycled_mass_counted_for_epr"
+      ],
+      "flow_classes": [
+        "product",
+        "primary_material",
+        "recycling",
+        "secondary_material"
+      ],
+      "milestones": [
+        {
+          "date": "2027-04-15",
+          "description": "EPR reporting and environmental fee payment for 2026."
+        }
+      ]
+    },
+    {
+      "id": "ru-pp-2394",
+      "title": "Waste and secondary raw materials counted for own EPR recycling",
+      "citation": "Government Decree No. 2394 of 29.12.2023, as amended by No. 370 of 02.04.2026 and No. 1525 of 16.11.2026",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "List of waste and secondary raw materials for independent recycling (converter). Amendments by Decrees No. 370 and No. 1525 apply from 01.01.2027; detailed annex contents have not been encoded.",
+      "source_url": "http://publication.pravo.gov.ru/document/0001202312310016",
+      "additional_sources": [
+        "http://publication.pravo.gov.ru/document/0001202604030032",
+        "http://publication.pravo.gov.ru/document/0001202611180029"
+      ],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "waste_identifier",
+        "secondary_raw_material_mass"
+      ],
+      "flow_classes": [
+        "recycling",
+        "secondary_material"
+      ],
+      "milestones": [
+        {
+          "date": "2027-01-01",
+          "description": "Amendments by Decrees No. 370 and No. 1525 apply."
+        }
+      ]
+    },
+    {
+      "id": "ru-pp-2400",
+      "title": "Registry of recyclers",
+      "citation": "Government Decree No. 2400 of 29.12.2023",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Registry of recyclers for extended producer responsibility.",
+      "source_url": "http://publication.pravo.gov.ru/document/0001202312300027",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "recycler_registry_reference",
+        "transferred_for_recycling_mass"
+      ],
+      "flow_classes": [
+        "recycling"
+      ]
+    },
+    {
+      "id": "ru-pp-2414",
+      "title": "Goods and packaging subject to extended producer responsibility",
+      "citation": "Government Decree No. 2414, as amended by No. 1782 of 23.12.2026",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "List of goods and packaging. Amendment No. 1782 applies from 01.01.2027; detailed annex contents have not been encoded.",
+      "source_url": "http://publication.pravo.gov.ru/document/0001202612230037",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "goods_group",
+        "packaging_group",
+        "goods_mass",
+        "packaging_mass"
+      ],
+      "flow_classes": [
+        "product",
+        "recycling"
+      ],
+      "milestones": [
+        {
+          "date": "2027-01-01",
+          "description": "Amendment by Decree No. 1782 applies."
+        }
+      ]
+    },
+    {
+      "id": "ru-pp-1041",
+      "title": "Base environmental fee rates and complexity coefficients",
+      "citation": "Government Decree No. 1041 of 01.08.2024; Government Decree No. 258 of 11.03.2026",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Take base rates directly from Decree No. 1041; do not derive 2027 rates by multiplying by 1.04. Decree No. 258 froze growth of complexity coefficients in 2026, except tyres (group 5), whose coefficient is 18 from 2026.",
+      "source_url": "http://publication.pravo.gov.ru/document/0001202408020031",
+      "additional_sources": [
+        "http://publication.pravo.gov.ru/document/0001202603130029"
+      ],
+      "source_provenance": [
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "unfulfilled_epr_mass",
+        "environmental_fee"
+      ],
+      "flow_classes": [
+        "product",
+        "recycling",
+        "landfill"
+      ]
+    },
+    {
+      "id": "ru-nvos-coefficients",
+      "title": "Environmental payment coefficients for recovered waste and by-products",
+      "citation": "Federal Law No. 7-FZ, Articles 16.3(6), 16.3(6.2) and 51.1",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Zero coefficient for waste actually recovered in own production under the technological regulations or transferred for recovery within the statutory period, documented by evidence. Mining coefficients apply under the conditions of Article 16.3(6). By-products are recorded separately and become waste if disposed of or not used or transferred within three years. Additional coefficient 52 applies to by-products recognized as waste under Article 16.3(6.2); when placed at a disposal facility, if placed after 11 months from generation.",
+      "source_url": "https://sudact.ru/law/print/federalnyi-zakon-ot-10012002-n-7-fz-ob/glava-iv/statia-16.3/",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "actual_recovered_mass",
+        "recovery_date",
+        "recovery_evidence",
+        "by_product_mass",
+        "by_product_date",
+        "disposed_waste_mass"
+      ],
+      "flow_classes": [
+        "recycling",
+        "other_recovery",
+        "backfill",
+        "landfill",
+        "storage",
+        "secondary_material"
+      ],
+      "source_note": "Unofficial copy; the verification reports provide no official URL for these provisions."
+    },
+    {
+      "id": "ru-2409-r",
+      "title": "Environmental payment rates for 2026-2030",
+      "citation": "Government Order No. 2409-r of 01.09.2025, as amended by No. 4110-r of 26.12.2025 and No. 2887-r of 13.10.2026",
+      "status": "in_force",
+      "effective_date": "2026-01-01",
+      "summary": "Environmental payment rates for 2026-2030. Numerical payment rates are not embedded.",
+      "source_url": "http://publication.pravo.gov.ru/document/0001202509050029",
+      "additional_sources": [
+        "http://publication.pravo.gov.ru/document/0001202512300107",
+        "http://publication.pravo.gov.ru/document/0001202610160014"
+      ],
+      "source_provenance": [
+        "verification-final",
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "disposed_waste_mass",
+        "hazard_category",
+        "environmental_payment"
+      ],
+      "flow_classes": [
+        "landfill",
+        "storage"
+      ],
+      "valid_until": "2030-12-31"
+    },
+    {
+      "id": "ru-pp-2167",
+      "title": "Environmental payment coefficient in specially protected natural areas",
+      "citation": "Government Decree No. 2167 of 27.12.2025",
+      "status": "in_force",
+      "effective_date": "2026-01-01",
+      "summary": "Coefficient 2 in specially protected natural areas in 2026-2030.",
+      "source_url": "http://publication.pravo.gov.ru/document/0001202512300113",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "facility_location",
+        "environmental_payment"
+      ],
+      "flow_classes": [
+        "landfill",
+        "storage"
+      ],
+      "valid_until": "2030-12-31"
+    },
+    {
+      "id": "ru-pp-1621",
+      "title": "Environmental payment coefficient after external damage",
+      "citation": "Government Decree No. 1621 of 28.11.2026",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Zero coefficient, for the established period, for the part of excess impact caused by equipment damage due to military action, sabotage, terrorist acts or similar circumstances.",
+      "source_url": "http://publication.pravo.gov.ru/document/0001202611300066",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "excess_impact_mass",
+        "damage_evidence"
+      ],
+      "flow_classes": [
+        "loss",
+        "landfill",
+        "storage"
+      ]
+    },
+    {
+      "id": "ru-bank-714",
+      "title": "Bank of Russia issuer disclosure",
+      "citation": "Bank of Russia Regulation No. 714-P",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Current issuer disclosure regime of the Bank of Russia pending any registration of Regulation No. 889-P.",
+      "source_url": "https://cbr.ru/issuers_corporate/development_corp_relations/recom/",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "issuer_disclosure"
+      ],
+      "flow_classes": []
+    },
+    {
+      "id": "ru-pp-1587",
+      "title": "Sustainable development project taxonomy",
+      "citation": "Government Decree No. 1587 of 21.09.2021, as amended by No. 1586 of 14.10.2025",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Criteria for sustainable development projects. Numerical appendix thresholds are not encoded.",
+      "source_url": "http://publication.pravo.gov.ru/document/0001202109240043",
+      "additional_sources": [
+        "http://publication.pravo.gov.ru/document/0001202510150029"
+      ],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "project_activity",
+        "waste_treatment_share",
+        "secondary_material_share"
+      ],
+      "flow_classes": [
+        "secondary_material",
+        "recycling",
+        "other_recovery",
+        "landfill"
+      ]
+    },
+    {
+      "id": "ru-2330-r",
+      "title": "Minimum share of secondary raw materials",
+      "citation": "Government Order No. 2330-r of 28.08.2024, as extended by No. 3169-r of 31.10.2026",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Minimum share of secondary raw materials; publication details verified.",
+      "source_url": "http://publication.pravo.gov.ru/document/0001202409020031",
+      "additional_sources": [
+        "http://publication.pravo.gov.ru/document/0001202611030024"
+      ],
+      "source_provenance": [
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "secondary_material_share"
+      ],
+      "flow_classes": [
+        "secondary_material",
+        "product"
+      ]
+    },
+    {
+      "id": "ru-343-fz",
+      "title": "Mining overburden and coal ash and slag",
+      "citation": "Federal Law No. 343-FZ of 14.07.2022; Law on Subsoil Article 23.5; Federal Law No. 89-FZ Article 1",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Overburden and enclosing rock intended for use are not waste. Introduced the definition of coal combustion ash and slag waste.",
+      "source_url": "http://publication.pravo.gov.ru/document/0001202207140118",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "overburden_mass",
+        "overburden_intended_use",
+        "coal_ash_slag_mass"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "backfill",
+        "storage",
+        "landfill"
+      ]
+    },
+    {
+      "id": "ru-191n",
+      "title": "Metallurgical balance of precious metals",
+      "citation": "Federal Assay Chamber Order No. 191n of 24.11.2025; Federal Law No. 41-FZ",
+      "status": "in_force",
+      "effective_date": "2026-03-01",
+      "summary": "Procedure and structure of the metallurgical balance submitted annually by refining organizations.",
+      "source_url": "http://publication.pravo.gov.ru/document/0001202511280122",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "precious_metal_input",
+        "precious_metal_output",
+        "precious_metal_loss",
+        "element_mass"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "secondary_material",
+        "product",
+        "loss",
+        "internal"
+      ],
+      "valid_until": "2032-03-01"
+    },
+    {
+      "id": "ru-164n",
+      "title": "Precious metals accounting in mining",
+      "citation": "Ministry of Finance Order No. 164n of 17.11.2025",
+      "status": "in_force",
+      "effective_date": "2026-03-01",
+      "summary": "Accounting and storage of precious metals in mining. Ministry of Finance Order No. 231n continues to apply outside mining.",
+      "source_url": "http://publication.pravo.gov.ru/document/0001202511280123",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "precious_metal_extracted",
+        "precious_metal_inventory"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "product",
+        "storage",
+        "loss"
+      ],
+      "valid_until": "2031-03-01"
+    },
+    {
+      "id": "ru-105n",
+      "title": "Reporting on purchases and sales of precious metals",
+      "citation": "Federal Assay Chamber Order No. 105n of 30.06.2025",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Reporting by organizations purchasing and selling precious metals, precious stones and their scrap.",
+      "source_url": "http://publication.pravo.gov.ru/document/0001202509300006",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-final"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "precious_metal_purchases",
+        "precious_metal_sales"
+      ],
+      "flow_classes": [
+        "secondary_material",
+        "product"
+      ]
+    },
+    {
+      "id": "ru-1557-r",
+      "title": "Comprehensive plan for coal ash and slag",
+      "citation": "Government Order No. 1557-r of 15.06.2022, as amended by No. 1874-r of 13.07.2024",
+      "status": "in_force",
+      "effective_date": null,
+      "summary": "Comprehensive plan for hazard class V coal ash and slag waste.",
+      "source_url": "http://publication.pravo.gov.ru/document/0001202206160023",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "coal_ash_slag_generated",
+        "coal_ash_slag_used"
+      ],
+      "flow_classes": [
+        "secondary_material",
+        "recycling",
+        "other_recovery",
+        "storage",
+        "landfill"
+      ]
+    }
+  ],
+  "regulation_refs": [],
+  "metrics": [],
+  "payment_rates": [
+    {
+      "id": "ru-waste-disposal-payment",
+      "title": "Payment for waste disposal",
+      "regulation": "ru-2409-r",
+      "basis": "mass",
+      "currency": "RUB",
+      "value": null,
+      "source_url": "http://publication.pravo.gov.ru/document/0001202509050029",
+      "source_date": null
+    },
+    {
+      "id": "ru-epr-fee",
+      "title": "Extended producer responsibility environmental fee",
+      "regulation": "ru-pp-1041",
+      "basis": "unfulfilled_mass",
+      "currency": "RUB",
+      "value": null,
+      "source_url": "http://publication.pravo.gov.ru/document/0001202408020031",
+      "source_date": null
+    }
+  ],
+  "pending_regulatory": [
+    {
+      "id": "ru-watch-bank-889",
+      "title": "Registration of Bank of Russia Regulation No. 889-P by the Ministry of Justice",
+      "date": null,
+      "status": "unconfirmed",
+      "source_url": null
+    },
+    {
+      "id": "ru-watch-nvos-2027",
+      "title": "Draft indexation of environmental payment rates for 2027",
+      "date": null,
+      "status": "draft",
+      "source_url": null
+    },
+    {
+      "id": "ru-watch-ecofee",
+      "title": "Draft postponement of increased environmental fee coefficients from 2027 to 2028",
+      "date": null,
+      "status": "draft",
+      "source_url": null
+    }
+  ]
+}

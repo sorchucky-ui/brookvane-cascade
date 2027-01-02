@@ -218,6 +218,45 @@ CSV input requires an explicit basis and tolerance.
   Graph integrity, cross-references, and uncertainty arithmetic are validated
   by the CLI, not solely by the JSON Schema.
 
+## Schema v2 and regulatory profiles
+
+Set `"schema_version": 2` to add optional flow metadata: `class`, `hazard`,
+`codes`, `components`, `radioactivity`, `moisture` and `evidence`, plus node
+kinds, `facilities` and `profiles`. See
+[the synthetic v2 example](examples/synthetic-v2.json).
+All new fields are optional. A missing or null value means unspecified; unknown
+element content is not treated as zero. Moisture is stored separately: quantities
+remain as-is masses, as required for ESRS E5 (AR 5).
+
+Schema v1 files keep their previous reports and exit codes. No jurisdiction is
+inferred from a file.
+`convert <model> --to-schema 2` changes only the schema version.
+
+```sh
+brookvane-cascade profiles list
+brookvane-cascade profiles show --jurisdiction eu --sector mining
+brookvane-cascade audit examples/synthetic-v2.json --jurisdiction eu --sector mining
+brookvane-cascade convert examples/synthetic.json --to-schema 2 --output model-v2.json
+brookvane-cascade schema --schema 2
+```
+
+Embedded versioned profiles cover Russia, China, the EU, the United States and
+a generic mode without regulations, plus six sectors: mining, precious metals,
+rare earth and critical raw materials, metallurgy, batteries and electronics,
+and ash/slag, construction waste and plastics
+([profile data](profiles/README.md)). The snapshot date is 2027-01-02.
+Each regulation has a status and a source link. Payment rate entries contain no
+default values.
+
+With `audit` or `validate`, explicit profile options write the list of
+regulations to standard error and leave standard output and the balance exit
+code unchanged. Combined jurisdiction and sector selections list general
+reporting rules and sector-specific rules for that jurisdiction. Profiles store
+descriptions of regulations; this version still calculates only the existing
+mass balance.
+
+> Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.
+
 ## Calculation
 
 For a flow with nominal quantity q, nonnegative absolute uncertainty u,

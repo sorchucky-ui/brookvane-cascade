@@ -1,0 +1,66 @@
+{
+  "profile_format": 1,
+  "id": "mining",
+  "kind": "sector",
+  "name": "Mining",
+  "version": "2027.01.02",
+  "as_of": "2027-01-02",
+  "disclaimer": "Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.",
+  "flow_classes": [
+    "primary_material",
+    "secondary_material",
+    "backfill",
+    "storage",
+    "landfill",
+    "loss",
+    "product"
+  ],
+  "regulations": [
+    {
+      "id": "intl-gri-14",
+      "title": "GRI 14: Mining Sector 2024",
+      "citation": "GRI 14: Mining Sector 2024, V1.1",
+      "status": "voluntary",
+      "effective_date": "2026-01-01",
+      "summary": "Voluntary standard for exploration, mining and primary processing of minerals, excluding oil, gas and coal.",
+      "source_url": "https://www.globalreporting.org/pdf.ashx?id=30763",
+      "additional_sources": [],
+      "source_provenance": [
+        "verification-pass1"
+      ],
+      "verified_on": "2027-01-02",
+      "indicators": [
+        "mining_waste",
+        "tailings"
+      ],
+      "flow_classes": [
+        "primary_material",
+        "storage",
+        "backfill",
+        "landfill",
+        "other_recovery",
+        "recycling"
+      ]
+    }
+  ],
+  "regulation_refs": [
+    "ru-343-fz",
+    "ru-nvos-coefficients",
+    "cn-ecological-code-tailings",
+    "cn-state-council-839",
+    "cn-mnr-13",
+    "eu-ied-2024-1785",
+    "eu-crma-2024-1252"
+  ],
+  "metrics": [
+    "ore_mass",
+    "overburden_mass",
+    "overburden_to_ore_ratio",
+    "tailings_mass",
+    "tailings_used_share",
+    "facility_inventory",
+    "metal_recovery"
+  ],
+  "payment_rates": [],
+  "pending_regulatory": []
+}

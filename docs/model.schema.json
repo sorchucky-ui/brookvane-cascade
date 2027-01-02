@@ -1,42 +1,785 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Brookvane Cascade model v1",
+  "title": "Brookvane Cascade model v1 and v2",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "basis", "tolerance", "nodes", "flows"],
+  "required": [
+    "schema_version",
+    "basis",
+    "tolerance",
+    "nodes",
+    "flows"
+  ],
   "properties": {
-    "schema_version": {"const": 1},
-    "basis": {"enum": ["mass", "mass_rate"]},
-    "tolerance": {"type": "number", "minimum": 0},
-    "relative_tolerance": {"type": "number", "minimum": 0, "default": 0, "description": "Additional tolerance as a fraction of the larger nominal input or output total of each balance."},
-    "nodes": {"type": "array", "minItems": 1, "items": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["id"],
-      "properties": {"id": {"$ref": "#/$defs/id"}}
-    }},
-    "flows": {"type": "array", "minItems": 1, "items": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["id", "from", "to", "quantity", "unit"],
-      "properties": {
-        "id": {"$ref": "#/$defs/id"},
-        "from": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
-        "to": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
-        "quantity": {"type": "number", "minimum": 0},
-        "uncertainty": {"type": "number", "minimum": 0, "default": 0},
-        "unit": {"enum": ["g", "kg", "t", "g/h", "kg/h", "t/h", "kg/d", "t/d"]}
+    "schema_version": {
+      "enum": [
+        1,
+        2
+      ]
+    },
+    "basis": {
+      "enum": [
+        "mass",
+        "mass_rate"
+      ]
+    },
+    "tolerance": {
+      "type": "number",
+      "minimum": 0
+    },
+    "relative_tolerance": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0,
+      "description": "Additional tolerance as a fraction of the larger nominal input or output total of each balance."
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "process",
+                  "stockpile",
+                  "tailings_storage",
+                  "landfill",
+                  "boundary"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
       }
-    }}
+    },
+    "flows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "from",
+          "to",
+          "quantity",
+          "unit"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "from": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "to": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 0
+          },
+          "uncertainty": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0
+          },
+          "unit": {
+            "enum": [
+              "g",
+              "kg",
+              "t",
+              "g/h",
+              "kg/h",
+              "t/h",
+              "kg/d",
+              "t/d"
+            ]
+          },
+          "class": {
+            "anyOf": [
+              {
+                "enum": [
+                  "primary_material",
+                  "secondary_material",
+                  "preparation_for_reuse",
+                  "recycling",
+                  "other_recovery",
+                  "energy_recovery",
+                  "incineration",
+                  "landfill",
+                  "storage",
+                  "backfill",
+                  "loss",
+                  "unknown_destination",
+                  "product",
+                  "internal"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hazard": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "hazardous",
+                      "non_hazardous",
+                      "radioactive",
+                      "unknown"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "category": {
+                        "enum": [
+                          "hazardous",
+                          "non_hazardous",
+                          "radioactive",
+                          "unknown"
+                        ]
+                      },
+                      "national_codes": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "ru": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "I",
+                                      "II",
+                                      "III",
+                                      "IV",
+                                      "V"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "eu": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "cn": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "us": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "category"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "codes": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "ru_fkko": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "eu_low": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "cn_code": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "components": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "element": {
+                      "type": "string",
+                      "pattern": "^[A-Z][a-z]?$",
+                      "description": "Chemical element symbol."
+                    },
+                    "fraction": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "unit": {
+                      "const": "mass_fraction"
+                    },
+                    "status": {
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "known",
+                            "unknown",
+                            "below_detection"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "detection_limit": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "element",
+                    "unit"
+                  ],
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "status": {
+                            "const": "below_detection"
+                          }
+                        },
+                        "required": [
+                          "status"
+                        ]
+                      },
+                      "then": {
+                        "required": [
+                          "detection_limit"
+                        ],
+                        "properties": {
+                          "fraction": {
+                            "type": "null"
+                          },
+                          "detection_limit": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "detection_limit": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "status": {
+                            "const": "unknown"
+                          }
+                        },
+                        "required": [
+                          "status"
+                        ]
+                      },
+                      "then": {
+                        "properties": {
+                          "fraction": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "status": {
+                            "const": "known"
+                          }
+                        },
+                        "required": [
+                          "status"
+                        ]
+                      },
+                      "then": {
+                        "required": [
+                          "fraction"
+                        ],
+                        "properties": {
+                          "fraction": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "radioactivity": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "u_bq_g": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "th_bq_g": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "radioactive_waste": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "moisture": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "fraction": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "basis": {
+                    "anyOf": [
+                      {
+                        "const": "wet_mass"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "description": "Informational moisture. Flow quantity remains the as-is mass; ESRS E5 AR 5 prohibits conversion to dry mass."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "ref": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "source"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "facilities": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "enum": [
+                  "process",
+                  "stockpile",
+                  "tailings_storage",
+                  "landfill",
+                  "boundary"
+                ]
+              },
+              "consequence_class": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "node": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind"
+            ]
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "profiles": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "jurisdictions": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "ru",
+                  "cn",
+                  "eu",
+                  "us",
+                  "generic"
+                ]
+              }
+            },
+            "sectors": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "mining",
+                  "precious",
+                  "ree",
+                  "metals",
+                  "batteries",
+                  "ash-construction-plastics"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
   },
   "$defs": {
-    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"}
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+    }
   },
   "allOf": [
     {
-      "if": {"properties": {"basis": {"const": "mass"}}},
-      "then": {"properties": {"flows": {"items": {"properties": {"unit": {"enum": ["g", "kg", "t"]}}}}}},
-      "else": {"properties": {"flows": {"items": {"properties": {"unit": {"enum": ["g/h", "kg/h", "t/h", "kg/d", "t/d"]}}}}}}
+      "if": {
+        "properties": {
+          "basis": {
+            "const": "mass"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "flows": {
+            "items": {
+              "properties": {
+                "unit": {
+                  "enum": [
+                    "g",
+                    "kg",
+                    "t"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "flows": {
+            "items": {
+              "properties": {
+                "unit": {
+                  "enum": [
+                    "g/h",
+                    "kg/h",
+                    "t/h",
+                    "kg/d",
+                    "t/d"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "facilities"
+              ]
+            },
+            {
+              "required": [
+                "profiles"
+              ]
+            }
+          ]
+        },
+        "properties": {
+          "nodes": {
+            "items": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "kind"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "flows": {
+            "items": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "class"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "hazard"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "codes"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "components"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "radioactivity"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "moisture"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "evidence"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

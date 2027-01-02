@@ -5,7 +5,13 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 mod formats;
-pub use formats::{parse_csv, report_dot, report_flows_csv, report_mermaid, MODEL_SCHEMA};
+pub mod profiles;
+pub mod sha256;
+pub mod v2;
+pub use formats::{
+    parse_csv, report_dot, report_flows_csv, report_mermaid, MODEL_SCHEMA, MODEL_SCHEMA_V1,
+    MODEL_SCHEMA_V2,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -45,11 +51,20 @@ pub struct Model {
     pub relative_tolerance: f64,
     pub nodes: Vec<Node>,
     pub flows: Vec<Flow>,
+    /// Optional facilities (schema v2 only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub facilities: Option<Vec<v2::Facility>>,
+    /// Optional explicit profile selection (schema v2 only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub profiles: Option<v2::ProfileSelection>,
 }
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Node {
     pub id: String,
+    /// Optional node kind (schema v2 only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<v2::NodeKind>,
 }
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -65,6 +80,20 @@ pub struct Flow {
     /// Symmetric deterministic bound in the same unit as quantity.
     #[serde(default)]
     pub uncertainty: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub class: Option<v2::FlowClass>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hazard: Option<v2::Hazard>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub codes: Option<v2::Codes>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub components: Option<Vec<v2::Component>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub radioactivity: Option<v2::Radioactivity>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub moisture: Option<v2::Moisture>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence: Option<v2::Evidence>,
 }
 
 fn required_nullable<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
@@ -228,6 +257,7 @@ pub struct NormalizedFlow {
 }
 #[derive(Debug, Serialize)]
 pub struct Report {
+    /// Version of the balance report format, which remains 1 for both input schemas.
     pub schema_version: u32,
     pub basis: Basis,
     pub canonical_unit: String,
@@ -256,11 +286,96 @@ struct Totals {
     has_input: bool,
     has_output: bool,
 }
+// Preserve the original v1 parser, including its error messages.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LegacyModel {
+    schema_version: u32,
+    basis: Basis,
+    tolerance: f64,
+    #[serde(default)]
+    relative_tolerance: f64,
+    nodes: Vec<LegacyNode>,
+    flows: Vec<LegacyFlow>,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LegacyNode {
+    id: String,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LegacyFlow {
+    id: String,
+    #[serde(deserialize_with = "required_nullable")]
+    from: Option<String>,
+    #[serde(deserialize_with = "required_nullable")]
+    to: Option<String>,
+    quantity: f64,
+    unit: String,
+    #[serde(default)]
+    uncertainty: f64,
+}
+
+impl From<LegacyModel> for Model {
+    fn from(m: LegacyModel) -> Self {
+        Self {
+            schema_version: m.schema_version,
+            basis: m.basis,
+            tolerance: m.tolerance,
+            relative_tolerance: m.relative_tolerance,
+            nodes: m
+                .nodes
+                .into_iter()
+                .map(|n| Node {
+                    id: n.id,
+                    kind: None,
+                })
+                .collect(),
+            flows: m
+                .flows
+                .into_iter()
+                .map(|f| Flow {
+                    id: f.id,
+                    from: f.from,
+                    to: f.to,
+                    quantity: f.quantity,
+                    unit: f.unit,
+                    uncertainty: f.uncertainty,
+                    class: None,
+                    hazard: None,
+                    codes: None,
+                    components: None,
+                    radioactivity: None,
+                    moisture: None,
+                    evidence: None,
+                })
+                .collect(),
+            facilities: None,
+            profiles: None,
+        }
+    }
+}
+
 /// Parse strict JSON. Unknown fields fail instead of being silently ignored.
+/// Schema v1 and inputs with unsupported versions retain the original parser.
 pub fn parse(input: &str) -> Result<Model, String> {
     let input = input.strip_prefix('\u{feff}').unwrap_or(input);
     let error = |e: serde_json::Error| format!("invalid JSON: {e}");
-    let model: Model = serde_json::from_str(input).map_err(error)?;
+    let detected: Option<serde_json::Value> = serde_json::from_str(input).ok();
+    let is_v2 = detected
+        .as_ref()
+        .and_then(|v| v.as_object())
+        .and_then(|o| o.get("schema_version"))
+        .and_then(|v| v.as_u64())
+        == Some(2);
+    let model: Model = if is_v2 {
+        serde_json::from_str(input).map_err(error)?
+    } else {
+        serde_json::from_str::<LegacyModel>(input)
+            .map_err(error)?
+            .into()
+    };
     // Serde accepts positional arrays for structs; the schema requires objects.
     let value: serde_json::Value = serde_json::from_str(input).map_err(error)?;
     if !value.is_object() {
@@ -275,6 +390,9 @@ pub fn parse(input: &str) -> Result<Model, String> {
             }
         }
     }
+    if is_v2 {
+        v2::check_objects(&value)?;
+    }
     Ok(model)
 }
 /// Validate, normalize quantities, check a DAG, and audit all balances.
@@ -282,9 +400,10 @@ pub fn parse(input: &str) -> Result<Model, String> {
 /// added to external boundary totals. These are conservative interval bounds,
 /// not statistical uncertainty or a feasibility solver.
 pub fn audit(model: Model) -> Result<Report, String> {
-    if model.schema_version != 1 {
-        return Err("only schema_version 1 is supported".into());
+    if model.schema_version != 1 && model.schema_version != 2 {
+        return Err("only schema_version 1 or 2 is supported".into());
     }
+    v2::validate(&model)?;
     if !model.tolerance.is_finite() || model.tolerance < 0.0 {
         return Err("tolerance must be finite and nonnegative".into());
     }
