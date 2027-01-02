@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 pub mod elements;
+pub mod evidence;
 mod formats;
 pub mod profiles;
 pub mod sha256;
@@ -58,6 +59,9 @@ pub struct Model {
     /// Optional explicit profile selection (schema v2 only).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub profiles: Option<v2::ProfileSelection>,
+    /// Optional centralized evidence registry (schema v2 only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_registry: Option<Vec<evidence::EvidenceRecord>>,
 }
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -368,6 +372,7 @@ impl From<LegacyModel> for Model {
                 .collect(),
             facilities: None,
             profiles: None,
+            evidence_registry: None,
         }
     }
 }
