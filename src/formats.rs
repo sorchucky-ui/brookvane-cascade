@@ -332,3 +332,56 @@ pub fn report_flows_csv(report: &Report) -> String {
     }
     s
 }
+
+/// Sanitize an arbitrary string for CSV export to prevent spreadsheet formula injection (CSV injection).
+/// Cells starting with `=`, `+`, `-`, `@`, tab, or CR are prefixed with a single quote `'`.
+pub fn sanitize_csv_cell(value: &str) -> String {
+    let dangerous = value
+        .chars()
+        .next()
+        .is_some_and(|c| matches!(c, '=' | '+' | '-' | '@' | '\t' | '\r'));
+    let guarded = if dangerous {
+        format!("'{value}")
+    } else {
+        value.to_string()
+    };
+    if guarded.contains([',', '"', '\n', '\r']) {
+        format!("\"{}\"", guarded.replace('"', "\"\""))
+    } else {
+        guarded
+    }
+}
+
+/// Deterministic, CSV-injection-safe export of a scenario comparison.
+pub fn report_economics_csv(cmp: &crate::economics::ScenarioComparison) -> String {
+    use std::fmt::Write as _;
+    let mut s = String::from(
+        "scenario_id,name,currency,period,boundary_id,matrix_tonnes,total_revenue_mln,opex_mln,contribution_mln,unsold_streams\n",
+    );
+    for sc in &cmp.scenarios {
+        let opex = sc
+            .opex
+            .map(|m| m.format_millions(6))
+            .unwrap_or_else(|| "null".into());
+        let contrib = sc
+            .contribution
+            .map(|m| m.format_millions(6))
+            .unwrap_or_else(|| "null".into());
+        writeln!(
+            &mut s,
+            "{},{},{},{},{},{},{},{},{},{}",
+            sanitize_csv_cell(&sc.id),
+            sanitize_csv_cell(&sc.name),
+            sanitize_csv_cell(&sc.currency),
+            sanitize_csv_cell(&cmp.period),
+            sanitize_csv_cell(&cmp.boundary_id),
+            sc.matrix_tonnes,
+            sc.total_revenue_mln_6dp,
+            opex,
+            contrib,
+            sc.unsold_stream_count
+        )
+        .expect("write string");
+    }
+    s
+}
