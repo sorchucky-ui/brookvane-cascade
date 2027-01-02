@@ -7,10 +7,12 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 pub mod economics;
 pub mod elements;
 pub mod evidence;
+pub mod executive_ui;
 mod formats;
 pub mod profiles;
 pub mod sha256;
 pub mod v2;
+pub use executive_ui::report_executive_html;
 pub use formats::{
     parse_csv, report_dot, report_economics_csv, report_flows_csv, report_mermaid,
     sanitize_csv_cell, MODEL_SCHEMA, MODEL_SCHEMA_V1, MODEL_SCHEMA_V2,
