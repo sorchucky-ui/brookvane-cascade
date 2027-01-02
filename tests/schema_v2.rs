@@ -37,6 +37,11 @@ fn check(v: &Value) -> Result<brookvane_cascade::Report, String> {
 fn report(v: &Value) -> Value {
     serde_json::to_value(check(v).unwrap()).unwrap()
 }
+fn mass_report(v: &Value) -> Value {
+    let mut r = report(v);
+    r.as_object_mut().unwrap().remove("v2_audit");
+    r
+}
 
 #[test]
 fn v1_cli_matches_recorded_0_2_1_output() {
@@ -96,7 +101,9 @@ fn conversion_changes_only_schema_version() {
     assert!(out.stderr.is_empty());
     let mut converted: Value = serde_json::from_slice(&out.stdout).unwrap();
     assert_eq!(converted["schema_version"], 2);
-    assert_eq!(report(&converted), report(&v1()));
+    assert_eq!(mass_report(&converted), mass_report(&v1()));
+    assert!(report(&converted).get("v2_audit").is_some());
+    assert!(report(&v1()).get("v2_audit").is_none());
     converted["schema_version"] = json!(1);
     let plain = run(&["convert", "examples/synthetic.json"], None);
     assert_eq!(
@@ -121,7 +128,7 @@ fn conversion_changes_only_schema_version() {
     );
     assert_eq!(csv.status.code(), Some(0));
     let csv: Value = serde_json::from_slice(&csv.stdout).unwrap();
-    assert_eq!(report(&csv), report(&v1()));
+    assert_eq!(mass_report(&csv), mass_report(&v1()));
 
     let again = run(
         &["convert", "examples/synthetic-v2.json", "--to-schema", "2"],
@@ -182,9 +189,27 @@ fn v2_metadata_does_not_change_mass_balance() {
             flow.as_object_mut().unwrap().remove(key);
         }
     }
-    assert_eq!(report(&enriched), report(&plain));
+    assert_eq!(mass_report(&enriched), mass_report(&plain));
     plain["schema_version"] = json!(1);
-    assert_eq!(report(&enriched), report(&plain));
+    assert_eq!(mass_report(&enriched), mass_report(&plain));
+    // Enriched v2 report carries independent verdict axes and detects unknown Au composition.
+    let enriched_report = report(&enriched);
+    assert_eq!(
+        enriched_report["v2_audit"]["axes"]["physical_consistency"],
+        json!("incomplete")
+    );
+    assert_eq!(
+        enriched_report["v2_audit"]["axes"]["data_quality"],
+        json!("partial")
+    );
+    assert_eq!(
+        enriched_report["v2_audit"]["axes"]["regulatory_applicability"],
+        json!("applicable")
+    );
+    assert_eq!(
+        enriched_report["v2_audit"]["axes"]["not_a_legal_assessment"],
+        json!(true)
+    );
 
     let mut nulls = enriched.clone();
     for key in [
@@ -573,4 +598,164 @@ fn shared_international_standards_are_listed_for_every_jurisdiction_and_sector()
         "json",
     ]);
     assert!(generic.is_empty());
+}
+
+#[test]
+fn p0_case1_elemental_output_exceeds_input_is_not_balanced() {
+    // Total mass is balanced (1000 kg in = 900 + 100 kg out),
+    // but Au output (0.024 kg) is double the Au input (0.012 kg) — well below bulk tolerance 0.1 kg.
+    let mut m = v2();
+    m["flows"][0]["components"] = json!([
+        {"element": "Au", "fraction": 1.2e-5, "unit": "mass_fraction", "status": "known"}
+    ]);
+    m["flows"][1]["components"] = json!([
+        {"element": "Au", "fraction": 2.6666666667e-5, "unit": "mass_fraction", "status": "known"}
+    ]);
+    m["flows"][2]["components"] = json!([
+        {"element": "Au", "fraction": 0.0, "unit": "mass_fraction", "status": "known"}
+    ]);
+
+    let r = check(&m).unwrap();
+    assert_eq!(r.overall, brookvane_cascade::Verdict::Unbalanced);
+    let v2a = r.v2_audit.as_ref().unwrap();
+    assert_eq!(
+        v2a.axes.physical_consistency,
+        brookvane_cascade::v2::PhysicalStatus::Fail
+    );
+    assert_eq!(v2a.elemental_balances.len(), 1);
+    assert_eq!(v2a.elemental_balances[0].element, "Au");
+    assert_eq!(
+        v2a.elemental_balances[0].status,
+        brookvane_cascade::v2::PhysicalStatus::Fail
+    );
+
+    // CLI must also exit non-zero (1 = unbalanced), never 0 / balanced.
+    let out = run(&["audit", "-", "--format", "json"], Some(&m.to_string()));
+    assert_eq!(out.status.code(), Some(1));
+    let parsed: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(parsed["overall"], json!("unbalanced"));
+    assert_eq!(
+        parsed["v2_audit"]["axes"]["physical_consistency"],
+        json!("fail")
+    );
+}
+
+#[test]
+fn p0_case2_full_moisture_with_positive_component_rejected() {
+    // 100% water with positive dry component (Au > 0) is physically impossible.
+    let mut m = v2();
+    m["flows"][0]["moisture"] = json!({"fraction": 1.0, "basis": "wet_mass"});
+    m["flows"][0]["components"] = json!([
+        {"element": "Au", "fraction": 0.001, "unit": "mass_fraction"}
+    ]);
+    let err = check(&m).unwrap_err();
+    assert!(
+        err.contains("100% moisture"),
+        "unexpected error message: {err}"
+    );
+    let out = run(&["audit", "-"], Some(&m.to_string()));
+    assert_eq!(out.status.code(), Some(2));
+
+    // Moisture + known components > 1.0 is also physically impossible.
+    let mut m2 = v2();
+    m2["flows"][0]["moisture"] = json!({"fraction": 0.95, "basis": "wet_mass"});
+    m2["flows"][0]["components"] = json!([
+        {"element": "Fe", "fraction": 0.10, "unit": "mass_fraction"}
+    ]);
+    assert!(check(&m2).is_err());
+
+    // 100% moisture with zero component fraction is allowed.
+    let mut m3 = v2();
+    m3["flows"][0]["moisture"] = json!({"fraction": 1.0, "basis": "wet_mass"});
+    m3["flows"][0]["components"] = json!([
+        {"element": "Au", "fraction": 0.0, "unit": "mass_fraction"}
+    ]);
+    assert!(check(&m3).is_ok());
+}
+
+#[test]
+fn p0_case3_non_hazardous_with_ru_class_i_is_conflict() {
+    let mut m = v2();
+    m["flows"][2]["hazard"] = json!({
+        "category": "non_hazardous",
+        "national_codes": { "ru": "I" }
+    });
+
+    let r = check(&m).unwrap();
+    assert_eq!(r.overall, brookvane_cascade::Verdict::Unbalanced);
+    let v2a = r.v2_audit.as_ref().unwrap();
+    assert_eq!(
+        v2a.axes.regulatory_applicability,
+        brookvane_cascade::v2::RegulatoryStatus::Conflict
+    );
+    assert!(v2a
+        .conflicts
+        .iter()
+        .any(|c| c.code == "hazard_classification_conflict"
+            && c.flow_id.as_deref() == Some("residual")));
+
+    let out = run(&["audit", "-", "--format", "json"], Some(&m.to_string()));
+    assert_eq!(out.status.code(), Some(1));
+    let parsed: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(parsed["overall"], json!("unbalanced"));
+    assert_eq!(
+        parsed["v2_audit"]["axes"]["regulatory_applicability"],
+        json!("conflict")
+    );
+
+    // Radioactive waste = true with non_hazardous also triggers conflict.
+    let mut m_rad = v2();
+    m_rad["flows"][1]["radioactivity"] = json!({"radioactive_waste": true});
+    let r_rad = check(&m_rad).unwrap();
+    assert_eq!(r_rad.overall, brookvane_cascade::Verdict::Unbalanced);
+    assert_eq!(
+        r_rad
+            .v2_audit
+            .as_ref()
+            .unwrap()
+            .axes
+            .regulatory_applicability,
+        brookvane_cascade::v2::RegulatoryStatus::Conflict
+    );
+}
+
+#[test]
+fn p0_balanced_elemental_pass_and_below_detection_interval() {
+    // Exact elemental conservation: 1000 kg * 0.01 = 10 kg Fe in;
+    // 900 kg * (9/900) + 100 kg * 0.01 = 9 + 1 = 10 kg Fe out.
+    let mut m = v2();
+    m["flows"][0]["components"] = json!([
+        {"element": "Fe", "fraction": 0.01, "unit": "mass_fraction", "status": "known"}
+    ]);
+    m["flows"][1]["components"] = json!([
+        {"element": "Fe", "fraction": 0.01, "unit": "mass_fraction", "status": "known"}
+    ]);
+    m["flows"][2]["components"] = json!([
+        {"element": "Fe", "fraction": 0.01, "unit": "mass_fraction", "status": "known"}
+    ]);
+    let r = check(&m).unwrap();
+    assert_eq!(r.overall, brookvane_cascade::Verdict::Balanced);
+    assert_eq!(
+        r.v2_audit.as_ref().unwrap().axes.physical_consistency,
+        brookvane_cascade::v2::PhysicalStatus::Pass
+    );
+
+    // Below detection limit [0, LOD]: input = 0.05 kg, output = 0.04 kg + <LOD(0.0002 * 100 = 0.02 kg)
+    // => output interval [0.04, 0.06], residual [-0.01, +0.01] straddles 0 => possible!
+    let mut m_lod = v2();
+    m_lod["flows"][0]["components"] = json!([
+        {"element": "Sc", "fraction": 0.00005, "unit": "mass_fraction", "status": "known"}
+    ]);
+    m_lod["flows"][1]["components"] = json!([
+        {"element": "Sc", "fraction": 0.04 / 900.0, "unit": "mass_fraction", "status": "known"}
+    ]);
+    m_lod["flows"][2]["components"] = json!([
+        {"element": "Sc", "unit": "mass_fraction", "status": "below_detection", "detection_limit": 0.0002}
+    ]);
+    let r_lod = check(&m_lod).unwrap();
+    assert_eq!(r_lod.overall, brookvane_cascade::Verdict::PossibleBalance);
+    assert_eq!(
+        r_lod.v2_audit.as_ref().unwrap().axes.physical_consistency,
+        brookvane_cascade::v2::PhysicalStatus::Possible
+    );
 }

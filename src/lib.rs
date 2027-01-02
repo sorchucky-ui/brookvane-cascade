@@ -269,6 +269,8 @@ pub struct Report {
     pub network: Balance,
     pub nodes: Vec<Balance>,
     pub flows: Vec<NormalizedFlow>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub v2_audit: Option<v2::V2Audit>,
 }
 
 fn valid_id(id: &str) -> bool {
@@ -399,7 +401,7 @@ pub fn parse(input: &str) -> Result<Model, String> {
 /// Shared internal flows are counted once at source and once at target, but not
 /// added to external boundary totals. These are conservative interval bounds,
 /// not statistical uncertainty or a feasibility solver.
-pub fn audit(model: Model) -> Result<Report, String> {
+pub fn audit(mut model: Model) -> Result<Report, String> {
     if model.schema_version != 1 && model.schema_version != 2 {
         return Err("only schema_version 1 or 2 is supported".into());
     }
@@ -416,7 +418,7 @@ pub fn audit(model: Model) -> Result<Report, String> {
     let mut totals: BTreeMap<String, Totals> = BTreeMap::new();
     let mut successors: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut indegree: BTreeMap<String, usize> = BTreeMap::new();
-    for node in model.nodes {
+    for node in &model.nodes {
         if !valid_id(&node.id) || node.id == "__network__" {
             return Err(format!("invalid/reserved node id {:?}", node.id));
         }
@@ -424,7 +426,7 @@ pub fn audit(model: Model) -> Result<Report, String> {
             return Err(format!("duplicate node {}", node.id));
         }
         successors.insert(node.id.clone(), Vec::new());
-        indegree.insert(node.id, 0);
+        indegree.insert(node.id.clone(), 0);
     }
     let mut external_input = Interval::default();
     let mut external_output = Interval::default();
@@ -432,9 +434,9 @@ pub fn audit(model: Model) -> Result<Report, String> {
     let mut has_external_output = false;
     let mut flow_ids = BTreeSet::new();
     let mut normalized = Vec::new();
-    let mut flows = model.flows;
-    flows.sort_by(|a, b| a.id.cmp(&b.id));
-    for flow in flows {
+    let mut canonical_flows: BTreeMap<String, Interval> = BTreeMap::new();
+    model.flows.sort_by(|a, b| a.id.cmp(&b.id));
+    for flow in &model.flows {
         if !valid_id(&flow.id) {
             return Err(format!("invalid flow id {:?}", flow.id));
         }
@@ -485,12 +487,13 @@ pub fn audit(model: Model) -> Result<Report, String> {
             successors.get_mut(a).expect("known node").push(b.clone());
             *indegree.get_mut(b).expect("known node") += 1;
         }
+        canonical_flows.insert(flow.id.clone(), amount);
         normalized.push(NormalizedFlow {
-            id: flow.id,
-            from: flow.from,
-            to: flow.to,
+            id: flow.id.clone(),
+            from: flow.from.clone(),
+            to: flow.to.clone(),
             original_quantity: flow.quantity,
-            original_unit: flow.unit,
+            original_unit: flow.unit.clone(),
             original_uncertainty: flow.uncertainty,
             canonical: amount,
         });
@@ -564,12 +567,35 @@ pub fn audit(model: Model) -> Result<Report, String> {
         model.tolerance,
         model.relative_tolerance,
     )?;
-    let overall = nodes
+    let mass_overall = nodes
         .iter()
         .map(|n| n.verdict)
         .chain([network.verdict])
         .max()
         .expect("nonempty");
+    let v2_audit = if model.schema_version == 2 {
+        Some(v2::evaluate(
+            &model,
+            &canonical_flows,
+            &order,
+            mass_overall,
+        )?)
+    } else {
+        None
+    };
+    let overall = if let Some(v2) = &v2_audit {
+        if v2.axes.physical_consistency == v2::PhysicalStatus::Fail
+            || v2.axes.regulatory_applicability == v2::RegulatoryStatus::Conflict
+        {
+            Verdict::Unbalanced
+        } else if v2.axes.physical_consistency == v2::PhysicalStatus::Possible {
+            mass_overall.max(Verdict::PossibleBalance)
+        } else {
+            mass_overall
+        }
+    } else {
+        mass_overall
+    };
     normalized.sort_by(|a, b| a.id.cmp(&b.id));
     Ok(Report {
         schema_version: 1,
@@ -582,6 +608,7 @@ pub fn audit(model: Model) -> Result<Report, String> {
         network,
         nodes,
         flows: normalized,
+        v2_audit,
     })
 }
 
@@ -620,6 +647,32 @@ pub fn report_text(report: &Report) -> String {
             write!(&mut s, " effective_tolerance={}", d(t)).expect("write string");
         }
         s.push('\n');
+    }
+    if let Some(v2) = &report.v2_audit {
+        writeln!(
+            &mut s,
+            "v2_axes: physical={} data_quality={} regulatory={} economics={} (not a legal assessment)",
+            v2.axes.physical_consistency.as_str(),
+            v2.axes.data_quality.as_str(),
+            v2.axes.regulatory_applicability.as_str(),
+            v2.axes.economics.as_str()
+        )
+        .expect("write string");
+        for eb in &v2.elemental_balances {
+            writeln!(
+                &mut s,
+                "element {}: status={} network_in={} network_out={} network_residual={}",
+                eb.element,
+                eb.status.as_str(),
+                d(eb.network.input.nominal),
+                d(eb.network.output.nominal),
+                d(eb.network.residual.nominal)
+            )
+            .expect("write string");
+        }
+        for c in &v2.conflicts {
+            writeln!(&mut s, "conflict [{}]: {}", c.code, c.message).expect("write string");
+        }
     }
     s
 }

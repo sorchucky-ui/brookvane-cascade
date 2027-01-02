@@ -1,4 +1,4 @@
-//! Optional schema v2 metadata. Metadata never changes the mass balance.
+//! Schema v2 metadata, physical/regulatory consistency checks, and independent verdict axes.
 
 use crate::{valid_id, Model};
 use serde::{Deserialize, Serialize};
@@ -390,6 +390,23 @@ pub(crate) fn validate(model: &Model) -> Result<(), String> {
         }
         if let Some(m) = &flow.moisture {
             check(fraction(m.fraction, "moisture.fraction"))?;
+            if let (Some(mf), Some(components)) = (m.fraction, &flow.components) {
+                let comp_sum: f64 = components.iter().filter_map(|c| c.fraction).sum();
+                let has_positive_comp = components
+                    .iter()
+                    .filter_map(|c| c.fraction)
+                    .any(|f| f > 0.0);
+                if mf >= 1.0 - 1e-12 && has_positive_comp {
+                    return Err(ctx(
+                        "100% moisture flow cannot contain positive dry component fraction",
+                    ));
+                }
+                if mf + comp_sum > 1.0 + 1e-12 {
+                    return Err(ctx(
+                        "moisture fraction plus known component fractions exceeds 1",
+                    ));
+                }
+            }
         }
         if let Some(e) = &flow.evidence {
             check(text(&Some(e.source.clone()), "evidence.source"))?;
@@ -453,4 +470,487 @@ pub fn convert_to_v2(mut model: Model) -> Result<Model, String> {
     crate::audit(copy)?;
     model.schema_version = 2;
     Ok(model)
+}
+
+/// Physical consistency status across total mass and elemental balances.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PhysicalStatus {
+    Pass,
+    Fail,
+    Possible,
+    Incomplete,
+}
+
+impl PhysicalStatus {
+    /// Canonical string representation.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Pass => "pass",
+            Self::Fail => "fail",
+            Self::Possible => "possible",
+            Self::Incomplete => "incomplete",
+        }
+    }
+}
+
+/// Data quality status based on evidence coverage and unknown compositions.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DataQualityStatus {
+    Complete,
+    Partial,
+    Incomplete,
+}
+
+impl DataQualityStatus {
+    /// Canonical string representation.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Complete => "complete",
+            Self::Partial => "partial",
+            Self::Incomplete => "incomplete",
+        }
+    }
+}
+
+/// Regulatory applicability axis (never a legal assessment or certificate).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RegulatoryStatus {
+    Applicable,
+    NotApplicable,
+    Conflict,
+    Unknown,
+}
+
+impl RegulatoryStatus {
+    /// Canonical string representation.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Applicable => "applicable",
+            Self::NotApplicable => "not_applicable",
+            Self::Conflict => "conflict",
+            Self::Unknown => "unknown",
+        }
+    }
+}
+
+/// Economics axis status.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EconomicsStatus {
+    Positive,
+    Negative,
+    Incomplete,
+}
+
+impl EconomicsStatus {
+    /// Canonical string representation.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Positive => "positive",
+            Self::Negative => "negative",
+            Self::Incomplete => "incomplete",
+        }
+    }
+}
+
+/// Four independent audit verdict axes for schema v2.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct VerdictAxes {
+    pub physical_consistency: PhysicalStatus,
+    pub data_quality: DataQualityStatus,
+    pub regulatory_applicability: RegulatoryStatus,
+    pub economics: EconomicsStatus,
+    pub not_a_legal_assessment: bool,
+}
+
+/// Elemental balance for a single node or network boundary.
+#[derive(Debug, Clone, Serialize)]
+pub struct ElementScopeBalance {
+    pub id: String,
+    pub input: crate::Interval,
+    pub output: crate::Interval,
+    pub residual: crate::Interval,
+    pub tolerance: f64,
+    pub known_input_flows: usize,
+    pub total_input_flows: usize,
+    pub known_output_flows: usize,
+    pub total_output_flows: usize,
+    pub status: PhysicalStatus,
+}
+
+/// Independent mass balance for a single chemical element.
+#[derive(Debug, Clone, Serialize)]
+pub struct ElementBalance {
+    pub element: String,
+    pub status: PhysicalStatus,
+    pub network: ElementScopeBalance,
+    pub nodes: Vec<ElementScopeBalance>,
+}
+
+/// Explicit consistency or regulatory classification conflict.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct AuditConflict {
+    pub code: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub flow_id: Option<String>,
+    pub message: String,
+}
+
+/// Structured v2 audit summary attached to schema v2 reports.
+#[derive(Debug, Clone, Serialize)]
+pub struct V2Audit {
+    pub axes: VerdictAxes,
+    pub confirmed_mass_share: f64,
+    pub elemental_balances: Vec<ElementBalance>,
+    pub conflicts: Vec<AuditConflict>,
+}
+
+#[derive(Default)]
+struct ElemAccum {
+    input: crate::Interval,
+    output: crate::Interval,
+    has_unknown_input: bool,
+    has_unknown_output: bool,
+    known_input_flows: usize,
+    total_input_flows: usize,
+    known_output_flows: usize,
+    total_output_flows: usize,
+}
+
+enum ElemContribution {
+    Known(crate::Interval),
+    Unknown,
+}
+
+fn element_contribution(
+    flow: &crate::Flow,
+    canonical: crate::Interval,
+    element: &str,
+) -> Result<ElemContribution, String> {
+    let Some(components) = &flow.components else {
+        return Ok(ElemContribution::Unknown);
+    };
+    let Some(comp) = components.iter().find(|c| c.element == element) else {
+        return Ok(ElemContribution::Unknown);
+    };
+    match comp.status {
+        Some(ComponentStatus::BelowDetection) => {
+            let lod = comp.detection_limit.unwrap_or(0.0);
+            let upper = canonical.upper * lod;
+            if !upper.is_finite() {
+                return Err("arithmetic overflow in elemental balance".into());
+            }
+            Ok(ElemContribution::Known(crate::Interval {
+                nominal: 0.0,
+                lower: 0.0,
+                upper,
+            }))
+        }
+        Some(ComponentStatus::Unknown) => Ok(ElemContribution::Unknown),
+        Some(ComponentStatus::Known) | None => {
+            let Some(f) = comp.fraction else {
+                return Ok(ElemContribution::Unknown);
+            };
+            let interval = crate::Interval {
+                nominal: canonical.nominal * f,
+                lower: canonical.lower * f,
+                upper: canonical.upper * f,
+            };
+            if !interval.nominal.is_finite()
+                || !interval.lower.is_finite()
+                || !interval.upper.is_finite()
+            {
+                return Err("arithmetic overflow in elemental balance".into());
+            }
+            Ok(ElemContribution::Known(interval))
+        }
+    }
+}
+
+fn finalize_elem_scope(
+    id: String,
+    acc: ElemAccum,
+    relative_tolerance: f64,
+) -> Result<ElementScopeBalance, String> {
+    let residual = crate::Interval {
+        nominal: acc.input.nominal - acc.output.nominal,
+        lower: acc.input.lower - acc.output.upper,
+        upper: acc.input.upper - acc.output.lower,
+    };
+    if !residual.nominal.is_finite() || !residual.lower.is_finite() || !residual.upper.is_finite() {
+        return Err("arithmetic overflow in elemental residual".into());
+    }
+    let scale = acc.input.nominal.max(acc.output.nominal);
+    let tol = if relative_tolerance > 0.0 {
+        (relative_tolerance * scale).max(1e-12 * scale.max(1.0))
+    } else {
+        1e-12 * scale.max(1.0)
+    };
+    let status = if !acc.has_unknown_input && residual.upper < -tol {
+        // Known output strictly exceeds maximum possible input — physically impossible.
+        PhysicalStatus::Fail
+    } else if acc.has_unknown_input || acc.has_unknown_output {
+        PhysicalStatus::Incomplete
+    } else if residual.lower >= -tol && residual.upper <= tol {
+        PhysicalStatus::Pass
+    } else if residual.lower > tol || residual.upper < -tol {
+        PhysicalStatus::Fail
+    } else {
+        PhysicalStatus::Possible
+    };
+    Ok(ElementScopeBalance {
+        id,
+        input: acc.input,
+        output: acc.output,
+        residual,
+        tolerance: tol,
+        known_input_flows: acc.known_input_flows,
+        total_input_flows: acc.total_input_flows,
+        known_output_flows: acc.known_output_flows,
+        total_output_flows: acc.total_output_flows,
+        status,
+    })
+}
+
+fn combine_physical(statuses: impl IntoIterator<Item = PhysicalStatus>) -> PhysicalStatus {
+    let mut has_incomplete = false;
+    let mut has_possible = false;
+    for s in statuses {
+        match s {
+            PhysicalStatus::Fail => return PhysicalStatus::Fail,
+            PhysicalStatus::Incomplete => has_incomplete = true,
+            PhysicalStatus::Possible => has_possible = true,
+            PhysicalStatus::Pass => {}
+        }
+    }
+    if has_incomplete {
+        PhysicalStatus::Incomplete
+    } else if has_possible {
+        PhysicalStatus::Possible
+    } else {
+        PhysicalStatus::Pass
+    }
+}
+
+pub(crate) fn evaluate(
+    model: &Model,
+    canonical_flows: &BTreeMap<String, crate::Interval>,
+    order: &[String],
+    mass_overall: crate::Verdict,
+) -> Result<V2Audit, String> {
+    // 1. Collect all chemical elements mentioned across flows.
+    let mut elements = BTreeSet::new();
+    let mut has_any_unknown_component = false;
+    for flow in &model.flows {
+        if let Some(comps) = &flow.components {
+            for c in comps {
+                elements.insert(c.element.clone());
+                if c.status == Some(ComponentStatus::Unknown)
+                    || (c.status.is_none() && c.fraction.is_none())
+                {
+                    has_any_unknown_component = true;
+                }
+            }
+        }
+    }
+
+    // 2. Compute independent elemental balances.
+    let mut elemental_balances = Vec::new();
+    for element in &elements {
+        let mut node_acc: BTreeMap<&str, ElemAccum> = order
+            .iter()
+            .map(|id| (id.as_str(), ElemAccum::default()))
+            .collect();
+        let mut net_acc = ElemAccum::default();
+
+        for flow in &model.flows {
+            let canonical = canonical_flows[&flow.id];
+            let contrib = element_contribution(flow, canonical, element)?;
+            let apply_in = |acc: &mut ElemAccum, c: &ElemContribution| -> Result<(), String> {
+                acc.total_input_flows += 1;
+                match c {
+                    ElemContribution::Known(iv) => {
+                        acc.input = crate::Interval {
+                            nominal: acc.input.nominal + iv.nominal,
+                            lower: acc.input.lower + iv.lower,
+                            upper: acc.input.upper + iv.upper,
+                        };
+                        acc.known_input_flows += 1;
+                    }
+                    ElemContribution::Unknown => acc.has_unknown_input = true,
+                }
+                Ok(())
+            };
+            let apply_out = |acc: &mut ElemAccum, c: &ElemContribution| -> Result<(), String> {
+                acc.total_output_flows += 1;
+                match c {
+                    ElemContribution::Known(iv) => {
+                        acc.output = crate::Interval {
+                            nominal: acc.output.nominal + iv.nominal,
+                            lower: acc.output.lower + iv.lower,
+                            upper: acc.output.upper + iv.upper,
+                        };
+                        acc.known_output_flows += 1;
+                    }
+                    ElemContribution::Unknown => acc.has_unknown_output = true,
+                }
+                Ok(())
+            };
+
+            match &flow.from {
+                Some(src) => apply_out(node_acc.get_mut(src.as_str()).expect("node"), &contrib)?,
+                None => apply_in(&mut net_acc, &contrib)?,
+            }
+            match &flow.to {
+                Some(dst) => apply_in(node_acc.get_mut(dst.as_str()).expect("node"), &contrib)?,
+                None => apply_out(&mut net_acc, &contrib)?,
+            }
+        }
+
+        let mut nodes = Vec::with_capacity(order.len());
+        for id in order {
+            let acc = node_acc.remove(id.as_str()).expect("node");
+            nodes.push(finalize_elem_scope(
+                id.clone(),
+                acc,
+                model.relative_tolerance,
+            )?);
+        }
+        let network = finalize_elem_scope("__network__".into(), net_acc, model.relative_tolerance)?;
+        let status = combine_physical(nodes.iter().map(|n| n.status).chain([network.status]));
+        elemental_balances.push(ElementBalance {
+            element: element.clone(),
+            status,
+            network,
+            nodes,
+        });
+    }
+
+    // 3. Check hazard / regulatory consistency conflicts.
+    let mut conflicts = Vec::new();
+    for flow in &model.flows {
+        let mut category = None;
+        if let Some(hazard) = &flow.hazard {
+            match hazard {
+                Hazard::Category(c) => category = Some(*c),
+                Hazard::Detailed(h) => {
+                    category = Some(h.category);
+                    if let Some(codes) = &h.national_codes {
+                        if let Some(ru) = &codes.ru {
+                            if h.category == HazardCategory::NonHazardous
+                                && matches!(ru.as_str(), "I" | "II" | "III" | "IV")
+                            {
+                                conflicts.push(AuditConflict {
+                                    code: "hazard_classification_conflict".into(),
+                                    flow_id: Some(flow.id.clone()),
+                                    message: format!(
+                                        "flow {}: hazard category non_hazardous conflicts with RU hazard class {} (classes I-IV are hazardous)",
+                                        flow.id, ru
+                                    ),
+                                });
+                            }
+                            if h.category == HazardCategory::Hazardous && ru == "V" {
+                                conflicts.push(AuditConflict {
+                                    code: "hazard_classification_conflict".into(),
+                                    flow_id: Some(flow.id.clone()),
+                                    message: format!(
+                                        "flow {}: hazard category hazardous conflicts with RU hazard class V (class V is practically non-hazardous)",
+                                        flow.id
+                                    ),
+                                });
+                            }
+                        }
+                        if let Some(eu) = &codes.eu {
+                            if h.category == HazardCategory::NonHazardous && eu.contains('*') {
+                                conflicts.push(AuditConflict {
+                                    code: "hazard_classification_conflict".into(),
+                                    flow_id: Some(flow.id.clone()),
+                                    message: format!(
+                                        "flow {}: hazard category non_hazardous conflicts with hazardous EU LoW code {}",
+                                        flow.id, eu
+                                    ),
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(r) = &flow.radioactivity {
+            if r.radioactive_waste == Some(true) && category == Some(HazardCategory::NonHazardous) {
+                conflicts.push(AuditConflict {
+                    code: "radioactivity_classification_conflict".into(),
+                    flow_id: Some(flow.id.clone()),
+                    message: format!(
+                        "flow {}: radioactive_waste=true conflicts with hazard category non_hazardous",
+                        flow.id
+                    ),
+                });
+            }
+        }
+    }
+
+    // 4. Compute four independent axes.
+    let mass_status = match mass_overall {
+        crate::Verdict::Balanced => PhysicalStatus::Pass,
+        crate::Verdict::PossibleBalance => PhysicalStatus::Possible,
+        crate::Verdict::Unbalanced => PhysicalStatus::Fail,
+    };
+    let physical_consistency = combine_physical(
+        std::iter::once(mass_status).chain(elemental_balances.iter().map(|e| e.status)),
+    );
+
+    let mut total_mass = 0.0;
+    let mut confirmed_mass = 0.0;
+    let mut evidenced_flows = 0usize;
+    for flow in &model.flows {
+        let m = canonical_flows[&flow.id].nominal;
+        total_mass += m;
+        if flow.evidence.is_some() {
+            confirmed_mass += m;
+            evidenced_flows += 1;
+        }
+    }
+    let confirmed_mass_share = if total_mass > 0.0 {
+        confirmed_mass / total_mass
+    } else {
+        0.0
+    };
+    let data_quality = if evidenced_flows == 0 {
+        DataQualityStatus::Incomplete
+    } else if evidenced_flows == model.flows.len() && !has_any_unknown_component {
+        DataQualityStatus::Complete
+    } else {
+        DataQualityStatus::Partial
+    };
+
+    let regulatory_applicability = if !conflicts.is_empty() {
+        RegulatoryStatus::Conflict
+    } else if let Some(p) = &model.profiles {
+        let has_specific =
+            p.jurisdictions.iter().any(|j| *j != Jurisdiction::Generic) || !p.sectors.is_empty();
+        if has_specific {
+            RegulatoryStatus::Applicable
+        } else {
+            RegulatoryStatus::NotApplicable
+        }
+    } else {
+        RegulatoryStatus::Unknown
+    };
+
+    Ok(V2Audit {
+        axes: VerdictAxes {
+            physical_consistency,
+            data_quality,
+            regulatory_applicability,
+            economics: EconomicsStatus::Incomplete,
+            not_a_legal_assessment: true,
+        },
+        confirmed_mass_share,
+        elemental_balances,
+        conflicts,
+    })
 }
