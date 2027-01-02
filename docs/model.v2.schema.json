@@ -354,7 +354,10 @@
                       ]
                     },
                     "unit": {
-                      "const": "mass_fraction"
+                      "enum": [
+                        "mass_fraction",
+                        "ppm"
+                      ]
                     },
                     "status": {
                       "anyOf": [
@@ -455,7 +458,7 @@
                           "detection_limit": {
                             "type": "number",
                             "minimum": 0,
-                            "maximum": 1
+                            "maximum": 1000000
                           }
                         }
                       },
@@ -505,7 +508,7 @@
                           "fraction": {
                             "type": "number",
                             "minimum": 0,
-                            "maximum": 1
+                            "maximum": 1000000
                           }
                         }
                       }
