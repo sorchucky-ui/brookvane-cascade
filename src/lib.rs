@@ -90,12 +90,29 @@ impl Interval {
                     .into(),
             );
         }
+        let lower = quantity - uncertainty;
         let x = Self {
             nominal: quantity * factor,
-            lower: (quantity - uncertainty) * factor,
+            lower: lower * factor,
             upper: (quantity + uncertainty) * factor,
-        };
-        x.checked()
+        }
+        .checked()?;
+        let normalized_uncertainty = uncertainty * factor;
+        if !normalized_uncertainty.is_finite() {
+            return Err("arithmetic overflow: use smaller quantities".into());
+        }
+        for (name, original, normalized) in [
+            ("quantity", quantity, x.nominal),
+            ("uncertainty", uncertainty, normalized_uncertainty),
+            ("lower bound", lower, x.lower),
+        ] {
+            if original > 0.0 && normalized == 0.0 {
+                return Err(format!(
+                    "underflow: positive {name} becomes zero in canonical units"
+                ));
+            }
+        }
+        Ok(x)
     }
     fn checked(self) -> Result<Self, String> {
         if !self.nominal.is_finite() || !self.lower.is_finite() || !self.upper.is_finite() {
@@ -491,7 +508,7 @@ pub fn report_csv(report: &Report) -> String {
     use std::fmt::Write as _;
     // IDs have strictly restricted ASCII syntax. No quoting or formula escape
     // ambiguity is possible; numeric cells are machine-readable.
-    let mut s = String::from("scope,id,unit,tolerance,input_nominal,input_lower,input_upper,output_nominal,output_lower,output_upper,residual_nominal,residual_lower,residual_upper,verdict\n");
+    let mut s = String::from("scope,id,unit,tolerance,input_nominal,input_lower,input_upper,output_nominal,output_lower,output_upper,residual_nominal,residual_lower,residual_upper,verdict,effective_tolerance,relative_tolerance\n");
     for r in report.nodes.iter().chain([&report.network]) {
         let scope = if r.id == "__network__" {
             "network"
@@ -500,7 +517,7 @@ pub fn report_csv(report: &Report) -> String {
         };
         writeln!(
             &mut s,
-            "{scope},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+            "{scope},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}",
             r.id,
             report.canonical_unit,
             report.tolerance,
@@ -513,7 +530,9 @@ pub fn report_csv(report: &Report) -> String {
             r.residual.nominal,
             r.residual.lower,
             r.residual.upper,
-            r.verdict.label()
+            r.verdict.label(),
+            r.effective_tolerance.unwrap_or(report.tolerance),
+            report.relative_tolerance
         )
         .expect("write string");
     }
