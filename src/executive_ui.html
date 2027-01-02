@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brookvane Cascade — Executive Audit</title>
+<style>
+:root {
+  --font-ui: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --radius: 6px;
+  --radius-sm: 4px;
+}
+[data-theme="dark"] {
+  --bg: #0f1116; --surface: #161922; --surface-2: #1d212d; --surface-hover: #242938;
+  --border: #272d3d; --border-strong: #374057;
+  --text: #e8ecf4; --text-muted: #8b95a9; --text-dim: #626c82;
+  --accent: #e07a3c; --accent-soft: rgba(224, 122, 60, 0.14);
+  --pass: #3fb97c; --pass-bg: rgba(63, 185, 124, 0.13);
+  --warn: #e0a83c; --warn-bg: rgba(224, 168, 60, 0.14);
+  --fail: #e85d5d; --fail-bg: rgba(232, 93, 93, 0.14);
+  --sankey-node: #2b3245; --sankey-node-stroke: #4c5875;
+  --sankey-link: rgba(224, 122, 60, 0.34); --sankey-link-hover: rgba(224, 122, 60, 0.75);
+}
+[data-theme="light"] {
+  --bg: #f6f6f3; --surface: #ffffff; --surface-2: #f0f1f4; --surface-hover: #e7e9ef;
+  --border: #dfe2ea; --border-strong: #c5cbd8;
+  --text: #151821; --text-muted: #596275; --text-dim: #818b9e;
+  --accent: #c85a17; --accent-soft: rgba(200, 90, 23, 0.11);
+  --pass: #1b8a53; --pass-bg: rgba(27, 138, 83, 0.11);
+  --warn: #b37400; --warn-bg: rgba(179, 116, 0, 0.11);
+  --fail: #c93737; --fail-bg: rgba(201, 55, 55, 0.11);
+  --sankey-node: #e4e7f0; --sankey-node-stroke: #8c96ab;
+  --sankey-link: rgba(200, 90, 23, 0.28); --sankey-link-hover: rgba(200, 90, 23, 0.68);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-ui); background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.45; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+.mono { font-family: var(--font-mono); }
+.topbar { height: 44px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 14px; gap: 12px; position: sticky; top: 0; z-index: 20; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; letter-spacing: -0.01em; }
+.brand-mark { width: 18px; height: 18px; border-radius: 4px; background: var(--accent); color: #fff; display: grid; place-items: center; font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
+.pill { font-family: var(--font-mono); font-size: 11px; padding: 2px 7px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted); }
+.cmd-trigger { flex: 0 1 340px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-muted); border-radius: var(--radius); padding: 5px 10px; font-size: 12px; cursor: pointer; }
+.cmd-trigger:hover { border-color: var(--border-strong); color: var(--text); }
+.kbd { font-family: var(--font-mono); font-size: 10px; padding: 1px 5px; border-radius: 3px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-muted); }
+.controls { display: flex; align-items: center; gap: 6px; }
+.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+.seg button, .btn { border: 0; background: transparent; color: var(--text-muted); font-family: var(--font-ui); font-size: 11px; font-weight: 500; padding: 4px 8px; cursor: pointer; }
+.seg button.active { background: var(--accent); color: #fff; }
+.btn { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); }
+.btn:hover { border-color: var(--border-strong); color: var(--text); }
+.axes-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 8px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.axis-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: var(--radius-sm); border: 1px solid var(--border); font-size: 11.5px; background: var(--surface-2); }
+.axis-chip.pass { border-color: var(--pass); background: var(--pass-bg); color: var(--pass); }
+.axis-chip.fail { border-color: var(--fail); background: var(--fail-bg); color: var(--fail); }
+.axis-chip.warn { border-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
+.legal-note { margin-left: auto; font-size: 11px; color: var(--text-muted); font-style: italic; }
+.alert-strip { background: var(--fail-bg); border-bottom: 1px solid var(--fail); color: var(--fail); padding: 8px 14px; font-size: 12px; display: none; }
+.alert-strip.visible { display: block; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 360px; min-height: calc(100vh - 86px); }
+.main-pane { padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; cursor: pointer; transition: border-color 0.12s ease; text-align: left; color: inherit; font: inherit; }
+.kpi-card:hover, .kpi-card.selected { border-color: var(--accent); }
+.kpi-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.kpi-value { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; font-family: var(--font-mono); }
+.kpi-sub { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.panel-head { padding: 8px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface-2); }
+.panel-title { font-size: 12px; font-weight: 600; letter-spacing: 0.01em; }
+.tabs { display: flex; gap: 4px; }
+.tab-btn { border: 1px solid transparent; background: transparent; color: var(--text-muted); font-size: 11.5px; padding: 3px 9px; border-radius: var(--radius-sm); cursor: pointer; }
+.tab-btn.active { background: var(--surface); border-color: var(--border); color: var(--text); font-weight: 600; }
+.sankey-wrap { padding: 10px 12px; overflow-x: auto; }
+svg.sankey { width: 100%; height: 265px; display: block; }
+.sankey-link { fill: none; stroke: var(--sankey-link); cursor: pointer; transition: stroke 0.12s; }
+.sankey-link:hover, .sankey-link.selected { stroke: var(--sankey-link-hover); }
+.sankey-link.residual { stroke: url(#hatch-residual); opacity: 0.85; }
+.sankey-node rect { fill: var(--sankey-node); stroke: var(--sankey-node-stroke); stroke-width: 1.2; rx: 3; cursor: pointer; }
+.sankey-node.selected rect, .sankey-node:hover rect { stroke: var(--accent); stroke-width: 2; }
+.sankey-node text { fill: var(--text); font-size: 11px; font-family: var(--font-mono); }
+.sankey-node .sub { fill: var(--text-muted); font-size: 10px; }
+table.data { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.data th { text-align: left; padding: 7px 10px; font-size: 11px; font-weight: 600; color: var(--text-muted); border-bottom: 1px solid var(--border); background: var(--surface-2); }
+table.data td { padding: 6px 10px; border-bottom: 1px solid var(--border); }
+table.data tr { cursor: pointer; }
+table.data tbody tr:hover, table.data tbody tr.selected { background: var(--surface-hover); }
+.num { text-align: right; font-family: var(--font-mono); }
+.badge { display: inline-block; font-family: var(--font-mono); font-size: 10.5px; padding: 1px 6px; border-radius: 3px; border: 1px solid var(--border); }
+.badge.pass { color: var(--pass); border-color: var(--pass); background: var(--pass-bg); }
+.badge.fail { color: var(--fail); border-color: var(--fail); background: var(--fail-bg); }
+.badge.warn { color: var(--warn); border-color: var(--warn); background: var(--warn-bg); }
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
+.compare-col { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; background: var(--surface-2); }
+.inspector { background: var(--surface); border-left: 1px solid var(--border); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.insp-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+.insp-title { font-size: 13px; font-weight: 600; }
+.insp-section { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 10px; }
+.insp-section h4 { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 6px; }
+.formula-box { font-family: var(--font-mono); font-size: 11.5px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 8px; word-break: break-word; color: var(--accent); }
+.kv { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 12px; border-bottom: 1px dashed var(--border); }
+.kv:last-child { border-bottom: 0; }
+.kv span:first-child { color: var(--text-muted); }
+.palette-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: none; align-items: flex-start; justify-content: center; padding-top: 90px; z-index: 50; }
+.palette-backdrop.open { display: flex; }
+.palette { width: 520px; max-width: 92vw; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+.palette input { width: 100%; border: 0; border-bottom: 1px solid var(--border); background: var(--surface-2); color: var(--text); padding: 10px 12px; font-size: 13px; outline: none; }
+.palette-list { max-height: 280px; overflow-y: auto; }
+.palette-item { padding: 8px 12px; display: flex; justify-content: space-between; cursor: pointer; border-bottom: 1px solid var(--border); }
+.palette-item:hover { background: var(--surface-hover); }
+@media (max-width: 1080px) { .workspace { grid-template-columns: 1fr; } .inspector { border-left: 0; border-top: 1px solid var(--border); } .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media print { .topbar .controls, .cmd-trigger, .palette-backdrop { display: none !important; } body { background: #fff; color: #000; } .workspace { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">C</div>
+    <span>Brookvane Cascade</span>
+    <span class="pill" id="meta-version">v2</span>
+    <span class="pill" id="meta-hash">sha256</span>
+  </div>
+  <button class="cmd-trigger" id="open-palette" type="button">
+    <span id="t-search">Поиск узлов, потоков, элементов...</span>
+    <span class="kbd">Ctrl+K</span>
+  </button>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Basis">
+      <button type="button" id="basis-wet" class="active">Wet</button>
+      <button type="button" id="basis-dry">Dry</button>
+    </div>
+    <div class="seg" role="group" aria-label="Language">
+      <button type="button" data-lang="ru" class="active">RU</button>
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="zh">ZH</button>
+    </div>
+    <button class="btn" id="toggle-theme" type="button">◐</button>
+    <button class="btn" id="btn-print" type="button">PDF</button>
+  </div>
+</header>
+<section class="axes-bar" id="axes-bar"></section>
+<section class="alert-strip" id="alert-strip"></section>
+<main class="workspace">
+  <div class="main-pane">
+    <section class="kpi-grid" id="kpi-grid"></section>
+    <section class="panel">
+      <div class="panel-head">
+        <span class="panel-title" id="t-sankey-title">Интерактивная схема материальных потоков (Sankey)</span>
+        <span class="pill" id="sankey-unit">kg</span>
+      </div>
+      <div class="sankey-wrap">
+        <svg class="sankey" id="sankey-svg" viewBox="0 0 920 265" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <pattern id="hatch-residual" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#e85d5d" stroke-width="3" />
+            </pattern>
+          </defs>
+        </svg>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="flows" id="t-tab-flows">Потоки и узлы</button>
+          <button class="tab-btn" data-tab="elements" id="t-tab-elements">Элементные балансы</button>
+          <button class="tab-btn" data-tab="compare" id="t-tab-compare">Baseline vs Cascade</button>
+        </div>
+        <span class="pill" id="table-count">0</span>
+      </div>
+      <div id="tab-content"></div>
+    </section>
+  </div>
+  <aside class="inspector" id="inspector">
+    <div class="insp-head">
+      <span class="insp-title" id="insp-title">Инспектор доказательств</span>
+      <span class="pill" id="insp-kind">overview</span>
+    </div>
+    <div id="insp-body"></div>
+  </aside>
+</main>
+<div class="palette-backdrop" id="palette-backdrop">
+  <div class="palette">
+    <input type="text" id="palette-input" placeholder="Поиск потока, узла, элемента или команды..." autocomplete="off">
+    <div class="palette-list" id="palette-list"></div>
+  </div>
+</div>
+<script type="application/json" id="cascade-report-data">__CASCADE_REPORT_JSON__</script>
+<script>
+(function() {
+  var report = JSON.parse(document.getElementById("cascade-report-data").textContent);
+  var v2 = report.v2_audit || null;
+  var I18N = {
+    ru: { search: "Поиск узлов, потоков, элементов...", sankey: "Интерактивная схема материальных потоков (Sankey)", tabFlows: "Потоки и узлы", tabElements: "Элементные балансы", tabCompare: "Baseline vs Cascade", legal: "Не является юридической оценкой или сертификатом", axPhys: "Физика", axData: "Данные", axReg: "Нормы", axEcon: "Экономика", kpi1: "Материальный баланс", kpi2: "Подтверждённые замеры", kpi3: "Неопределённость", kpi4: "Элементы и фазы", kpi5: "Запасы / Оборот", formula: "Формула расчёта", values: "Подставленные значения", provenance: "Первичные источники", unallocated: "Не распределено (остаток)", baselineTitle: "Baseline (как есть)", cascadeTitle: "Cascade (текущая модель)" },
+    en: { search: "Search nodes, flows, elements...", sankey: "Interactive Material Flow Diagram (Sankey)", tabFlows: "Flows & Nodes", tabElements: "Elemental Balances", tabCompare: "Baseline vs Cascade", legal: "Not a legal assessment or certification", axPhys: "Physical", axData: "Data quality", axReg: "Regulatory", axEcon: "Economics", kpi1: "Material Balance", kpi2: "Confirmed Measurements", kpi3: "Uncertainty Bounds", kpi4: "Elements & Phases", kpi5: "Stocks / Recycle", formula: "Formula", values: "Substituted Values", provenance: "Primary Evidence", unallocated: "Unallocated (residual)", baselineTitle: "Baseline (as-is)", cascadeTitle: "Cascade (current model)" },
+    zh: { search: "搜索节点、物流、元素...", sankey: "交互式物料流图 (Sankey)", tabFlows: "物流与节点", tabElements: "元素平衡", tabCompare: "基准 vs 梯级方案", legal: "不构成法律评估或认证", axPhys: "物理一致性", axData: "数据质量", axReg: "法规适用性", axEcon: "经济性", kpi1: "物料平衡", kpi2: "已核实计量占比", kpi3: "不确定性区间", kpi4: "元素与物相", kpi5: "库存 / 内循环", formula: "计算公式", values: "代入数值", provenance: "原始凭证", unallocated: "未分配余量", baselineTitle: "基准方案 (现状)", cascadeTitle: "梯级方案 (当前模型)" }
+  };
+  var params = new URLSearchParams(window.location.search);
+  if (params.get("theme") === "light") document.documentElement.setAttribute("data-theme", "light");
+  var state = { lang: params.get("lang") || "ru", tab: params.get("tab") || "flows", basis: "wet" };
+  function fmtNum(n) {
+    if (n === null || n === undefined || !isFinite(n)) return "—";
+    if (Math.abs(n) < 1e-9) n = 0;
+    if (Math.abs(n) >= 1000) return (n / 1000).toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " t";
+    return n.toLocaleString("ru-RU", { maximumFractionDigits: 4 }) + " " + report.canonical_unit;
+  }
+  function pct(x) { return (x * 100).toFixed(1) + "%"; }
+  function statusClass(s) {
+    if (["pass", "balanced", "complete", "applicable", "positive"].indexOf(s) >= 0) return "pass";
+    if (["fail", "unbalanced", "conflict", "negative"].indexOf(s) >= 0) return "fail";
+    return "warn";
+  }
+  function statusIcon(s) { var c = statusClass(s); return c === "pass" ? "●" : c === "fail" ? "▲" : "◆"; }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function(c) { return ({ "&":"&amp;","<":"&lt;",">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]; }); }
+  function renderHeader() {
+    var t = I18N[state.lang] || I18N.ru;
+    document.getElementById("t-search").textContent = t.search;
+    document.getElementById("t-sankey-title").textContent = t.sankey;
+    document.getElementById("t-tab-flows").textContent = t.tabFlows;
+    document.getElementById("t-tab-elements").textContent = t.tabElements;
+    document.getElementById("t-tab-compare").textContent = t.tabCompare;
+    document.getElementById("sankey-unit").textContent = report.canonical_unit + " · " + state.basis;
+    document.getElementById("meta-version").textContent = "v" + (v2 ? v2.manifest.schema_version : report.schema_version) + " · " + (v2 ? v2.manifest.cascade_version : "0.2.1");
+    document.getElementById("meta-hash").textContent = v2 ? ("sha256:" + v2.manifest.model_sha256.slice(0, 10)) : "v1";
+  }
+  function renderAxes() {
+    var t = I18N[state.lang] || I18N.ru;
+    var bar = document.getElementById("axes-bar");
+    var axes = v2 ? v2.axes : { physical_consistency: report.overall === "balanced" ? "pass" : report.overall === "unbalanced" ? "fail" : "possible", data_quality: "incomplete", regulatory_applicability: "unknown", economics: "incomplete" };
+    var items = [[t.axPhys, axes.physical_consistency], [t.axData, axes.data_quality], [t.axReg, axes.regulatory_applicability], [t.axEcon, axes.economics]];
+    bar.innerHTML = items.map(function(pair) {
+      return "<span class=\"axis-chip " + statusClass(pair[1]) + "\"><span>" + statusIcon(pair[1]) + "</span><strong>" + esc(pair[0]) + ":</strong><span class=\"mono\">" + esc(pair[1]) + "</span></span>";
+    }).join("") + "<span class=\"legal-note\">" + esc(t.legal) + "</span>";
+    var alertEl = document.getElementById("alert-strip");
+    if (v2 && v2.conflicts && v2.conflicts.length > 0) {
+      alertEl.className = "alert-strip visible";
+      alertEl.innerHTML = v2.conflicts.map(function(c) { return "<div>▲ <strong class=\"mono\">[" + esc(c.code) + "]</strong> " + esc(c.message) + "</div>"; }).join("");
+    } else { alertEl.className = "alert-strip"; }
+  }
+  function inspectGeneric(title, kind, formula, kvs, evIds) {
+    var t = I18N[state.lang] || I18N.ru;
+    document.getElementById("insp-title").textContent = title;
+    document.getElementById("insp-kind").textContent = kind;
+    var kvHtml = kvs.map(function(p) { return "<div class=\"kv\"><span>" + esc(p[0]) + "</span><span class=\"mono\">" + esc(p[1]) + "</span></div>"; }).join("");
+    var evHtml = evIds.length ? evIds.map(function(id) { return "<div class=\"mono\" style=\"font-size:11px;padding:2px 0\">• " + esc(id) + "</div>"; }).join("") : "<div style=\"color:var(--text-dim);font-size:11.5px\">—</div>";
+    document.getElementById("insp-body").innerHTML = "<div class=\"insp-section\"><h4>" + esc(t.formula) + "</h4><div class=\"formula-box\">" + esc(formula) + "</div></div>" + "<div class=\"insp-section\"><h4>" + esc(t.values) + "</h4>" + kvHtml + "</div>" + "<div class=\"insp-section\"><h4>" + esc(t.provenance) + "</h4>" + evHtml + "</div>";
+  }
+  function inspectFlow(flowId) {
+    var f = report.flows.find(function(x) { return x.id === flowId; });
+    if (!f) return;
+    var bd = v2 ? v2.flow_mass_breakdown.find(function(b) { return b.flow_id === flowId; }) : null;
+    var feas = v2 ? v2.composition_feasibility.find(function(c) { return c.flow_id === flowId; }) : null;
+    var kvs = [["Route", (f.from || "EXT") + " → " + (f.to || "EXT")], ["Original", f.original_quantity + " " + f.original_unit + " (±" + f.original_uncertainty + ")"], ["Canonical", fmtNum(f.canonical.nominal)], ["Dry mass", bd && bd.dry_mass ? fmtNum(bd.dry_mass.nominal) : "—"], ["Water mass", bd && bd.water_mass ? fmtNum(bd.water_mass.nominal) : "—"]];
+    if (feas) { kvs.push(["Implied oxides", fmtNum(feas.implied_phase_mass_sum)]); kvs.push(["Remaining mass", fmtNum(feas.remaining_mass)]); }
+    inspectGeneric("Flow: " + f.id, "flow", "canonical = original_quantity * unit_factor; dry = wet * (1 - moisture)", kvs, []);
+  }
+  function inspectNode(nodeId) {
+    if (nodeId === "__in__" || nodeId === "__out__") {
+      inspectGeneric("Network Boundary", "network", "residual = sum(opening) + ext_in - ext_out - sum(closing)", [["Ext In", fmtNum(report.network.input.nominal)], ["Ext Out", fmtNum(report.network.output.nominal)], ["Residual", fmtNum(report.network.residual.nominal)]], []);
+      return;
+    }
+    var n = report.nodes.find(function(x) { return x.id === nodeId; });
+    if (!n) return;
+    var lin = v2 ? v2.lineage.find(function(l) { return l.target_id === nodeId; }) : null;
+    inspectGeneric("Node: " + n.id, "node", lin ? lin.formula : "residual = sum(inputs) - sum(outputs)", [["Inputs", fmtNum(n.input.nominal)], ["Outputs", fmtNum(n.output.nominal)], ["Residual", fmtNum(n.residual.nominal)], ["Verdict", n.verdict]], lin ? lin.evidence_ids : []);
+  }
+  function renderKPIs() {
+    var t = I18N[state.lang] || I18N.ru;
+    var net = report.network;
+    var confirmed = v2 ? v2.evidence_coverage.external_input_confirmed_share : 0;
+    var elemCount = v2 ? v2.elemental_balances.length : 0;
+    var elemFail = v2 ? v2.elemental_balances.filter(function(e) { return e.status === "fail"; }).length : 0;
+    var stockText = v2 && v2.stock_summary ? fmtNum(v2.stock_summary.net_change.nominal) : (v2 && v2.recycle_summary ? (v2.recycle_summary.internal_turnover_ratio || 0).toFixed(2) + "×" : "0");
+    var cards = [
+      { id: "kpi-balance", label: t.kpi1, val: fmtNum(net.residual.nominal), sub: "in " + fmtNum(net.input.nominal) + " · out " + fmtNum(net.output.nominal), badge: report.overall, fn: function() { var l = v2 ? v2.lineage.find(function(x) { return x.target_id === "__network__"; }) : null; inspectGeneric(t.kpi1, "network_balance", "residual = sum(opening_stocks) + sum(external_inputs) - sum(external_outputs) - sum(closing_stocks)", [["Input", fmtNum(net.input.nominal)], ["Output", fmtNum(net.output.nominal)], ["Residual", fmtNum(net.residual.nominal)], ["Verdict", report.overall]], l ? l.evidence_ids : []); } },
+      { id: "kpi-evidence", label: t.kpi2, val: pct(confirmed), sub: v2 ? ("measured: " + pct(v2.evidence_coverage.external_input_measured_share)) : "v1", badge: v2 ? v2.axes.data_quality : "incomplete", fn: function() { inspectGeneric(t.kpi2, "evidence_coverage", "confirmed_share = sum(evidenced_external_input_mass) / sum(external_input_mass)", v2 ? [["External input", pct(v2.evidence_coverage.external_input_confirmed_share)], ["External output", pct(v2.evidence_coverage.external_output_confirmed_share)], ["All flows", pct(v2.evidence_coverage.all_flows_confirmed_share)]] : [["Schema", "v1"]], v2 ? v2.evidence_coverage.unverified_flow_ids : []); } },
+      { id: "kpi-unc", label: t.kpi3, val: "[" + fmtNum(net.residual.lower) + ", " + fmtNum(net.residual.upper) + "]", sub: "tol ±" + fmtNum(net.effective_tolerance || report.tolerance), badge: net.verdict, fn: function() { inspectGeneric(t.kpi3, "uncertainty", "residual_lower = in_lower - out_upper; residual_upper = in_upper - out_lower", [["Lower", fmtNum(net.residual.lower)], ["Upper", fmtNum(net.residual.upper)], ["Tolerance", fmtNum(net.effective_tolerance || report.tolerance)]], []); } },
+      { id: "kpi-elem", label: t.kpi4, val: elemCount + " el", sub: elemFail > 0 ? (elemFail + " failed") : (elemCount > 0 ? "checked" : "none"), badge: v2 ? v2.axes.physical_consistency : "pass", fn: function() { inspectGeneric(t.kpi4, "elements", "element_mass = base_mass(wet|dry) * fraction * unit_scale / oxide_factor", v2 ? v2.elemental_balances.map(function(e) { return [e.element, e.status + " (res " + fmtNum(e.network.residual.nominal) + ")"]; }) : [], []); } },
+      { id: "kpi-stock", label: t.kpi5, val: stockText, sub: v2 && v2.recycle_summary ? "internal recycle" : "stock net change", badge: v2 ? v2.axes.economics : "incomplete", fn: function() { inspectGeneric(t.kpi5, "stocks_recycle", "node_residual = opening + inputs - outputs - closing", [["Opening", v2 && v2.stock_summary ? fmtNum(v2.stock_summary.opening_total.nominal) : "0"], ["Closing", v2 && v2.stock_summary ? fmtNum(v2.stock_summary.closing_total.nominal) : "0"], ["Recycle", v2 && v2.recycle_summary ? fmtNum(v2.recycle_summary.internal_recycle_total.nominal) : "0"]], []); } }
+    ];
+    var grid = document.getElementById("kpi-grid");
+    grid.innerHTML = cards.map(function(c) {
+      return "<button type=\"button\" class=\"kpi-card\" data-kpi=\"" + c.id + "\"><div class=\"kpi-label\"><span>" + esc(c.label) + "</span><span class=\"badge " + statusClass(c.badge) + "\">" + esc(c.badge) + "</span></div><div class=\"kpi-value\">" + esc(c.val) + "</div><div class=\"kpi-sub\">" + esc(c.sub) + "</div></button>";
+    }).join("");
+    cards.forEach(function(c) { grid.querySelector("[data-kpi=\"" + c.id + "\"]").addEventListener("click", c.fn); });
+  }
+  function renderSankey() {
+    var svg = document.getElementById("sankey-svg");
+    var defs = svg.querySelector("defs").outerHTML;
+    var W = 920, H = 260, padX = 24;
+    var cols = ["__in__"].concat(report.topological_order).concat(["__out__"]);
+    var nodePos = {};
+    var maxMass = Math.max(1, report.network.input.nominal, report.network.output.nominal);
+    cols.forEach(function(id, ci) {
+      var x = padX + (ci * (W - 2 * padX - 134)) / Math.max(1, cols.length - 1);
+      var h = (id === "__in__" || id === "__out__") ? 148 : 118;
+      var y = (H - h) / 2;
+      nodePos[id] = { x: x, y: y, w: 130, h: h, inOff: 0, outOff: 0 };
+    });
+    var paths = "";
+    report.flows.forEach(function(f) {
+      var a = nodePos[f.from || "__in__"], b = nodePos[f.to || "__out__"];
+      if (!a || !b) return;
+      var sw = Math.max(3, Math.min(44, (f.canonical.nominal / maxMass) * 86));
+      var x1 = a.x + a.w, y1 = a.y + 18 + a.outOff + sw / 2;
+      var x2 = b.x, y2 = b.y + 18 + b.inOff + sw / 2;
+      a.outOff += sw + 5; b.inOff += sw + 5;
+      var mx = (x1 + x2) / 2;
+      var ciA = cols.indexOf(f.from || "__in__"), ciB = cols.indexOf(f.to || "__out__");
+      var dPath = (ciB - ciA > 1) ? ("M" + x1 + "," + y1 + " C" + mx + "," + (H - 22) + " " + mx + "," + (H - 22) + " " + x2 + "," + y2) : ("M" + x1 + "," + y1 + " C" + mx + "," + y1 + " " + mx + "," + y2 + " " + x2 + "," + y2);
+      paths += "<path class=\"sankey-link\" data-flow=\"" + esc(f.id) + "\" d=\"" + dPath + "\" stroke-width=\"" + sw + "\"><title>" + esc(f.id) + ": " + esc(fmtNum(f.canonical.nominal)) + "</title></path>";
+    });
+    if (Math.abs(report.network.residual.nominal) > 1e-6) {
+      var a = nodePos["__in__"], b = nodePos["__out__"];
+      var sw = Math.max(6, Math.min(28, (Math.abs(report.network.residual.nominal) / maxMass) * 80));
+      paths += "<path class=\"sankey-link residual\" d=\"M" + (a.x + a.w) + "," + (H - 18) + " L" + b.x + "," + (H - 18) + "\" stroke-width=\"" + sw + "\"><title>" + esc((I18N[state.lang] || I18N.ru).unallocated) + "</title></path>";
+    }
+    var nodesSvg = "";
+    Object.keys(nodePos).forEach(function(id) {
+      var p = nodePos[id];
+      var label = id === "__in__" ? "EXT IN" : id === "__out__" ? "EXT OUT" : id;
+      var nb = report.nodes.find(function(n) { return n.id === id; });
+      var sub = id === "__in__" ? fmtNum(report.network.input.nominal) : id === "__out__" ? fmtNum(report.network.output.nominal) : (nb ? fmtNum(nb.input.nominal) : "");
+      nodesSvg += "<g class=\"sankey-node\" data-node=\"" + esc(id) + "\"><rect x=\"" + p.x + "\" y=\"" + p.y + "\" width=\"" + p.w + "\" height=\"" + p.h + "\" /><text x=\"" + (p.x + 8) + "\" y=\"" + (p.y + 20) + "\">" + esc(label) + "</text><text class=\"sub\" x=\"" + (p.x + 8) + "\" y=\"" + (p.y + 36) + "\">" + esc(sub) + "</text></g>";
+    });
+    svg.innerHTML = defs + paths + nodesSvg;
+    svg.querySelectorAll("[data-flow]").forEach(function(el) { el.addEventListener("click", function() { inspectFlow(el.getAttribute("data-flow")); }); });
+    svg.querySelectorAll("[data-node]").forEach(function(el) { el.addEventListener("click", function() { inspectNode(el.getAttribute("data-node")); }); });
+  }
+  function renderTable() {
+    var host = document.getElementById("tab-content");
+    var countEl = document.getElementById("table-count");
+    if (state.tab === "flows") {
+      countEl.textContent = report.flows.length + " flows · " + report.nodes.length + " nodes";
+      var rows = report.flows.map(function(f) {
+        var bd = v2 ? v2.flow_mass_breakdown.find(function(b) { return b.flow_id === f.id; }) : null;
+        var mass = bd && state.basis === "dry" && bd.dry_mass ? bd.dry_mass.nominal : f.canonical.nominal;
+        var water = bd && bd.water_mass ? fmtNum(bd.water_mass.nominal) : "—";
+        return "<tr data-flow-row=\"" + esc(f.id) + "\"><td class=\"mono\">" + esc(f.id) + "</td><td class=\"mono\">" + esc(f.from || "EXT") + " → " + esc(f.to || "EXT") + "</td><td class=\"num\">" + esc(fmtNum(mass)) + "</td><td class=\"num\">" + esc(water) + "</td><td><span class=\"badge pass\">recorded</span></td></tr>";
+      }).join("");
+      host.innerHTML = "<table class=\"data\"><thead><tr><th>ID</th><th>From → To</th><th class=\"num\">Mass (" + esc(state.basis) + ")</th><th class=\"num\">Water</th><th>Status</th></tr></thead><tbody>" + rows + "</tbody></table>";
+      host.querySelectorAll("[data-flow-row]").forEach(function(r) { r.addEventListener("click", function() { inspectFlow(r.getAttribute("data-flow-row")); }); });
+    } else if (state.tab === "elements") {
+      var elems = v2 ? v2.elemental_balances : [];
+      countEl.textContent = elems.length + " elements";
+      var erows = elems.map(function(e) {
+        return "<tr data-el-row=\"" + esc(e.element) + "\"><td class=\"mono\"><strong>" + esc(e.element) + "</strong></td><td class=\"num\">" + esc(fmtNum(e.network.input.nominal)) + "</td><td class=\"num\">" + esc(fmtNum(e.network.output.nominal)) + "</td><td class=\"num\">" + esc(fmtNum(e.network.residual.nominal)) + "</td><td><span class=\"badge " + statusClass(e.status) + "\">" + esc(e.status) + "</span></td></tr>";
+      }).join("");
+      host.innerHTML = "<table class=\"data\"><thead><tr><th>Element</th><th class=\"num\">Network In</th><th class=\"num\">Network Out</th><th class=\"num\">Residual</th><th>Status</th></tr></thead><tbody>" + erows + "</tbody></table>";
+      host.querySelectorAll("[data-el-row]").forEach(function(r) { r.addEventListener("click", function() { var el = elems.find(function(x) { return x.element === r.getAttribute("data-el-row"); }); if (el) inspectGeneric("Element " + el.element, "element_balance", "residual(E) = sum(in_i * frac_i) - sum(out_j * frac_j)", [["Network In", fmtNum(el.network.input.nominal)], ["Network Out", fmtNum(el.network.output.nominal)], ["Residual", fmtNum(el.network.residual.nominal)], ["Status", el.status]], []); }); });
+    } else {
+      var t = I18N[state.lang] || I18N.ru;
+      countEl.textContent = "2 panels";
+      var phys = v2 ? v2.axes.physical_consistency : report.overall;
+      host.innerHTML = "<div class=\"compare-grid\"><div class=\"compare-col\"><div class=\"panel-title\" style=\"margin-bottom:8px\">" + esc(t.baselineTitle) + "</div><div class=\"kv\"><span>External Input</span><span class=\"mono\">" + esc(fmtNum(report.network.input.nominal)) + "</span></div><div class=\"kv\"><span>Disposal / Unallocated</span><span class=\"mono\">" + esc(fmtNum(report.network.input.nominal)) + "</span></div><div class=\"kv\"><span>Economics</span><span class=\"badge warn\">incomplete (no OPEX)</span></div></div><div class=\"compare-col\"><div class=\"panel-title\" style=\"margin-bottom:8px\">" + esc(t.cascadeTitle) + "</div><div class=\"kv\"><span>External Input</span><span class=\"mono\">" + esc(fmtNum(report.network.input.nominal)) + "</span></div><div class=\"kv\"><span>External Output</span><span class=\"mono\">" + esc(fmtNum(report.network.output.nominal)) + "</span></div><div class=\"kv\"><span>Residual</span><span class=\"mono\">" + esc(fmtNum(report.network.residual.nominal)) + "</span></div><div class=\"kv\"><span>Physical Axis</span><span class=\"badge " + statusClass(phys) + "\">" + esc(phys) + "</span></div></div></div>";
+    }
+  }
+  var backdrop = document.getElementById("palette-backdrop");
+  var pInput = document.getElementById("palette-input");
+  var pList = document.getElementById("palette-list");
+  function toggleTheme() { var h = document.documentElement; h.setAttribute("data-theme", h.getAttribute("data-theme") === "dark" ? "light" : "dark"); }
+  function openPalette() { backdrop.classList.add("open"); pInput.value = ""; renderPalette(""); pInput.focus(); }
+  function closePalette() { backdrop.classList.remove("open"); }
+  function renderPalette(q) {
+    var query = q.trim().toLowerCase();
+    var items = report.nodes.map(function(n) { return { label: "Node: " + n.id, kind: n.verdict, run: function() { inspectNode(n.id); } }; })
+      .concat(report.flows.map(function(f) { return { label: "Flow: " + f.id, kind: fmtNum(f.canonical.nominal), run: function() { inspectFlow(f.id); } }; }))
+      .concat([{ label: "Toggle Theme (Dark / Light)", kind: "cmd", run: toggleTheme }, { label: "Language: RU", kind: "lang", run: function() { state.lang = "ru"; renderAll(); } }, { label: "Language: EN", kind: "lang", run: function() { state.lang = "en"; renderAll(); } }, { label: "Language: ZH", kind: "lang", run: function() { state.lang = "zh"; renderAll(); } }])
+      .filter(function(x) { return !query || x.label.toLowerCase().indexOf(query) >= 0; });
+    pList.innerHTML = items.map(function(it, idx) { return "<div class=\"palette-item\" data-pidx=\"" + idx + "\"><span>" + esc(it.label) + "</span><span class=\"pill\">" + esc(it.kind) + "</span></div>"; }).join("");
+    items.forEach(function(it, idx) { pList.querySelector("[data-pidx=\"" + idx + "\"]").addEventListener("click", function() { it.run(); closePalette(); }); });
+  }
+  document.getElementById("open-palette").addEventListener("click", openPalette);
+  backdrop.addEventListener("click", function(e) { if (e.target === backdrop) closePalette(); });
+  pInput.addEventListener("input", function() { renderPalette(pInput.value); });
+  document.addEventListener("keydown", function(e) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); } if (e.key === "Escape") closePalette(); });
+  document.getElementById("toggle-theme").addEventListener("click", toggleTheme);
+  document.getElementById("btn-print").addEventListener("click", function() { window.print(); });
+  document.getElementById("basis-wet").addEventListener("click", function() { state.basis = "wet"; document.getElementById("basis-wet").classList.add("active"); document.getElementById("basis-dry").classList.remove("active"); renderAll(); });
+  document.getElementById("basis-dry").addEventListener("click", function() { state.basis = "dry"; document.getElementById("basis-dry").classList.add("active"); document.getElementById("basis-wet").classList.remove("active"); renderAll(); });
+  document.querySelectorAll("[data-lang]").forEach(function(btn) { btn.addEventListener("click", function() { state.lang = btn.getAttribute("data-lang"); document.querySelectorAll("[data-lang]").forEach(function(b) { b.classList.toggle("active", b === btn); }); renderAll(); }); });
+  document.querySelectorAll("[data-tab]").forEach(function(btn) { btn.addEventListener("click", function() { state.tab = btn.getAttribute("data-tab"); document.querySelectorAll("[data-tab]").forEach(function(b) { b.classList.toggle("active", b === btn); }); renderTable(); }); });
+  function renderAll() { renderHeader(); renderAxes(); renderKPIs(); renderSankey(); renderTable(); }
+  document.querySelectorAll("[data-tab]").forEach(function(b) { b.classList.toggle("active", b.getAttribute("data-tab") === state.tab); });
+  renderAll();
+  if (report.nodes.length > 0) inspectNode(report.nodes[0].id);
+})();
+</script>
+</body>
+</html>

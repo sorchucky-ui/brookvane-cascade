@@ -1,6 +1,7 @@
 use brookvane_cascade::{
-    audit, parse, parse_csv, profiles, report_csv, report_dot, report_flows_csv, report_mermaid,
-    report_text, Basis, Model, MODEL_SCHEMA, MODEL_SCHEMA_V1, MODEL_SCHEMA_V2,
+    audit, parse, parse_csv, profiles, report_csv, report_dot, report_executive_html,
+    report_flows_csv, report_mermaid, report_text, Basis, Model, MODEL_SCHEMA, MODEL_SCHEMA_V1,
+    MODEL_SCHEMA_V2,
 };
 use std::collections::BTreeMap;
 use std::fs::{self, OpenOptions};
@@ -21,7 +22,7 @@ Usage:
   brookvane-cascade profiles show [<profile-id>] [--jurisdiction <id>] [--sector <id>] [--format text|json] [--output <file>]
 
 Options:
-  --format <format>       audit output: text (default), json, csv, flows-csv, dot, mermaid
+  --format <format>       audit output: text (default), json, csv, flows-csv, dot, mermaid, executive-html
   --input <json|csv>      input format (default: json, independent of file extension)
   --basis <mass|mass_rate>
                           accounting basis; required for CSV input
@@ -209,9 +210,11 @@ fn run(args: &[String]) -> Result<i32, String> {
     let format = options.get("--format").copied().unwrap_or("text");
     if !matches!(
         format,
-        "text" | "json" | "csv" | "flows-csv" | "dot" | "mermaid"
+        "text" | "json" | "csv" | "flows-csv" | "dot" | "mermaid" | "executive-html"
     ) {
-        return Err("format must be text, json, csv, flows-csv, dot or mermaid".into());
+        return Err(
+            "format must be text, json, csv, flows-csv, dot, mermaid or executive-html".into(),
+        );
     }
     let input_format = options.get("--input").copied().unwrap_or("json");
     let mut model: Model = match input_format {
@@ -288,6 +291,7 @@ fn run(args: &[String]) -> Result<i32, String> {
                 "flows-csv" => report_flows_csv(&report),
                 "dot" => report_dot(&report),
                 "mermaid" => report_mermaid(&report),
+                "executive-html" => report_executive_html(&report)?,
                 "json" => json(&report)?,
                 _ => unreachable!(),
             };
