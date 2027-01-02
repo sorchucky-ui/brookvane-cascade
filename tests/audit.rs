@@ -18,7 +18,16 @@ fn synthetic_cascade_balances_all_nodes() {
     assert_eq!(report.network.input.nominal, 1000.0);
     assert_eq!(report.network.output.nominal, 1000.0);
     assert!(report.nodes.iter().all(|n| n.residual.nominal == 0.0));
-    assert_eq!(report.flows.iter().find(|f| f.id == "intermediate").unwrap().canonical.nominal, 300.0);
+    assert_eq!(
+        report
+            .flows
+            .iter()
+            .find(|f| f.id == "intermediate")
+            .unwrap()
+            .canonical
+            .nominal,
+        300.0
+    );
 }
 #[test]
 fn conservative_uncertainty_is_not_a_pass() {
@@ -110,8 +119,13 @@ fn rejects_boundary_to_boundary_and_unconnected_nodes() {
     m["flows"][0]["to"] = Value::Null;
     assert!(check(&m).unwrap_err().contains("no process endpoint"));
     let mut m = synthetic();
-    m["nodes"].as_array_mut().unwrap().push(json!({"id":"isolated"}));
-    assert!(check(&m).unwrap_err().contains("both an input and an output"));
+    m["nodes"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"id":"isolated"}));
+    assert!(check(&m)
+        .unwrap_err()
+        .contains("both an input and an output"));
 }
 #[test]
 fn rejects_invalid_ids_and_unknown_json_fields() {
@@ -138,7 +152,7 @@ fn report_stable_after_reordering_nodes_and_flows() {
     m["nodes"].as_array_mut().unwrap().reverse();
     m["flows"].as_array_mut().unwrap().reverse();
     let b = serde_json::to_string(&check(&m).unwrap()).unwrap();
-    assert_eq!(a,b);
+    assert_eq!(a, b);
 }
 #[test]
 fn text_and_csv_include_all_balances() {

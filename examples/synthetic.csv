@@ -1,0 +1,6 @@
+id,from,to,quantity,unit,uncertainty
+feed,,sort,1,t,
+product_a,sort,,700,kg,
+intermediate,sort,recover,300000,g,
+product_b,recover,,250,kg,
+residual,recover,,50,kg,

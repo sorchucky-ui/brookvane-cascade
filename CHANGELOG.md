@@ -1,0 +1,47 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.2.0] - 2027-01-02
+
+### Added
+
+- CSV input for flow tables exported from spreadsheets, with comma, semicolon or tab delimiters.
+- `convert` command to turn CSV or JSON input into a validated JSON model.
+- `validate` command to check a model independently of its balance verdict.
+- `schema` command to print the embedded input schema.
+- Graphviz DOT and Mermaid graph exports, colored and labeled by process verdict.
+- `flows-csv` export of original and normalized flow values.
+- Optional relative tolerance for networks containing processes of different scales.
+- `--output` option that writes to a new file without overwriting existing data.
+- CI on Linux, macOS and Windows, including the minimum supported Rust version, formatting, Clippy and dependency checks.
+- Release workflow publishing binary archives and SHA-256 checksums.
+
+### Changed
+
+- Text output and graph labels display values rounded to 12 significant digits. JSON and CSV exports retain full precision.
+- Cycle errors list processes in or downstream of cycles.
+- Closed output pipes no longer replace the audit exit code with an I/O error.
+- JSON parsing uses correctly rounded floating-point conversion.
+- Leading UTF-8 byte order marks are accepted.
+
+### Fixed
+
+- JSON models, processes and flows must be objects, as required by the published schema. Positional arrays are now rejected.
+
+### Compatibility
+
+- Existing schema v1 JSON models and the original CLI command syntax remain valid.
+- Rust library users constructing `Model` literals must initialize the new `relative_tolerance` field. `Report` and `Balance` gain additional fields.
+
+## [0.1.0] - 2026-12-31
+
+- Initial open-source release: mass and mass-rate audit, interval uncertainty, text, JSON and CSV reports.
+
+[Unreleased]: https://github.com/sorchucky-ui/brookvane-cascade/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/sorchucky-ui/brookvane-cascade/releases/tag/v0.2.0
+[0.1.0]: https://github.com/sorchucky-ui/brookvane-cascade/commit/2d10048b18ccee000a7ef04d1cd3e79ecccc9b4a
