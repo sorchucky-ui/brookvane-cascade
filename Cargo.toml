@@ -1,13 +1,15 @@
 [package]
 name = "brookvane-cascade"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/sorchucky-ui/brookvane-cascade"
 readme = "README.md"
 rust-version = "1.85"
 description = "Auditable material flow accounting for generic circular-economy cascades"
+keywords = ["material-flow", "circular-economy", "mass-balance", "cli", "recycling"]
+categories = ["command-line-utilities", "science"]
 
 [dependencies]
 serde = { version = "1.0.230", features = ["derive"] }
-serde_json = "1.0.157"
+serde_json = { version = "1.0.157", features = ["float_roundtrip"] }

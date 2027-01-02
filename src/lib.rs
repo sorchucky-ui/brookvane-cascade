@@ -1,6 +1,11 @@
 //! Deterministic, static material-flow accounting. No process simulation.
+#![forbid(unsafe_code)]
+
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
+
+mod formats;
+pub use formats::{parse_csv, report_dot, report_flows_csv, report_mermaid, MODEL_SCHEMA};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -27,22 +32,26 @@ impl Basis {
     }
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Model {
     pub schema_version: u32,
     pub basis: Basis,
     /// Absolute tolerance in canonical units (kg or kg/h).
     pub tolerance: f64,
+    /// Additional tolerance as a fraction of the larger nominal input or
+    /// output total of each balance. Default zero.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub relative_tolerance: f64,
     pub nodes: Vec<Node>,
     pub flows: Vec<Flow>,
 }
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Node {
     pub id: String,
 }
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Flow {
     pub id: String,
@@ -76,7 +85,10 @@ impl Interval {
             || uncertainty < 0.0
             || uncertainty > quantity
         {
-            return Err("quantity and uncertainty must be finite and nonnegative; uncertainty <= quantity".into());
+            return Err(
+                "quantity and uncertainty must be finite and nonnegative; uncertainty <= quantity"
+                    .into(),
+            );
         }
         let x = Self {
             nominal: quantity * factor,
@@ -140,10 +152,34 @@ pub struct Balance {
     pub output: Interval,
     pub residual: Interval,
     pub verdict: Verdict,
+    /// Effective tolerance; included only when relative tolerance is enabled.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub effective_tolerance: Option<f64>,
 }
+
+fn is_zero(x: &f64) -> bool {
+    *x == 0.0
+}
+
 impl Balance {
-    fn new(id: String, input: Interval, output: Interval, tolerance: f64) -> Result<Self, String> {
+    fn new(
+        id: String,
+        input: Interval,
+        output: Interval,
+        tolerance: f64,
+        relative: f64,
+    ) -> Result<Self, String> {
         let residual = input.subtract(output)?;
+        let effective_tolerance = if relative > 0.0 {
+            let value = tolerance + relative * input.nominal.max(output.nominal);
+            if !value.is_finite() {
+                return Err("arithmetic overflow: use smaller tolerances".into());
+            }
+            Some(value)
+        } else {
+            None
+        };
+        let tolerance = effective_tolerance.unwrap_or(tolerance);
         let verdict = if residual.lower >= -tolerance && residual.upper <= tolerance {
             Verdict::Balanced
         } else if residual.lower > tolerance || residual.upper < -tolerance {
@@ -157,6 +193,7 @@ impl Balance {
             output,
             residual,
             verdict,
+            effective_tolerance,
         })
     }
 }
@@ -178,6 +215,8 @@ pub struct Report {
     pub basis: Basis,
     pub canonical_unit: String,
     pub tolerance: f64,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub relative_tolerance: f64,
     pub overall: Verdict,
     pub topological_order: Vec<String>,
     pub network: Balance,
@@ -189,7 +228,9 @@ fn valid_id(id: &str) -> bool {
     !id.is_empty()
         && id.len() <= 64
         && id.as_bytes()[0].is_ascii_alphanumeric()
-        && id.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-' | b'.'))
+        && id
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-' | b'.'))
 }
 #[derive(Default)]
 struct Totals {
@@ -200,7 +241,24 @@ struct Totals {
 }
 /// Parse strict JSON. Unknown fields fail instead of being silently ignored.
 pub fn parse(input: &str) -> Result<Model, String> {
-    serde_json::from_str(input).map_err(|e| format!("invalid JSON: {e}"))
+    let input = input.strip_prefix('\u{feff}').unwrap_or(input);
+    let error = |e: serde_json::Error| format!("invalid JSON: {e}");
+    let model: Model = serde_json::from_str(input).map_err(error)?;
+    // Serde accepts positional arrays for structs; the schema requires objects.
+    let value: serde_json::Value = serde_json::from_str(input).map_err(error)?;
+    if !value.is_object() {
+        return Err("invalid JSON: model must be an object".into());
+    }
+    for key in ["nodes", "flows"] {
+        if let Some(items) = value.get(key).and_then(|v| v.as_array()) {
+            for (i, item) in items.iter().enumerate() {
+                if !item.is_object() {
+                    return Err(format!("invalid JSON: {key}[{i}] must be an object"));
+                }
+            }
+        }
+    }
+    Ok(model)
 }
 /// Validate, normalize quantities, check a DAG, and audit all balances.
 /// Shared internal flows are counted once at source and once at target, but not
@@ -212,6 +270,9 @@ pub fn audit(model: Model) -> Result<Report, String> {
     }
     if !model.tolerance.is_finite() || model.tolerance < 0.0 {
         return Err("tolerance must be finite and nonnegative".into());
+    }
+    if !model.relative_tolerance.is_finite() || model.relative_tolerance < 0.0 {
+        return Err("relative tolerance must be finite and nonnegative".into());
     }
     if model.nodes.is_empty() || model.flows.is_empty() {
         return Err("nodes and flows must not be empty".into());
@@ -260,7 +321,9 @@ pub fn audit(model: Model) -> Result<Report, String> {
             .map_err(|e| format!("flow {}: {e}", flow.id))?;
         match &flow.from {
             Some(id) => {
-                let t = totals.get_mut(id).ok_or_else(|| format!("flow {}: unknown source node {id}", flow.id))?;
+                let t = totals
+                    .get_mut(id)
+                    .ok_or_else(|| format!("flow {}: unknown source node {id}", flow.id))?;
                 t.output = t.output.add(amount)?;
                 t.has_output = true;
             }
@@ -271,7 +334,9 @@ pub fn audit(model: Model) -> Result<Report, String> {
         }
         match &flow.to {
             Some(id) => {
-                let t = totals.get_mut(id).ok_or_else(|| format!("flow {}: unknown target node {id}", flow.id))?;
+                let t = totals
+                    .get_mut(id)
+                    .ok_or_else(|| format!("flow {}: unknown target node {id}", flow.id))?;
                 t.input = t.input.add(amount)?;
                 t.has_input = true;
             }
@@ -299,7 +364,9 @@ pub fn audit(model: Model) -> Result<Report, String> {
     }
     for (id, t) in &totals {
         if !t.has_input || !t.has_output {
-            return Err(format!("node {id} needs both an input and an output (include explicit residue streams)"));
+            return Err(format!(
+                "node {id} needs both an input and an output (include explicit residue streams)"
+            ));
         }
     }
     let mut queue: VecDeque<String> = indegree
@@ -322,22 +389,58 @@ pub fn audit(model: Model) -> Result<Report, String> {
         }
     }
     if order.len() != totals.len() {
-        return Err("cycle detected: recycle loops require a different dynamic model".into());
+        let remaining: Vec<&str> = indegree
+            .iter()
+            .filter(|(_, n)| **n > 0)
+            .map(|(id, _)| id.as_str())
+            .collect();
+        let shown = remaining
+            .iter()
+            .take(10)
+            .copied()
+            .collect::<Vec<_>>()
+            .join(", ");
+        let more = if remaining.len() > 10 {
+            format!(" and {} more", remaining.len() - 10)
+        } else {
+            String::new()
+        };
+        return Err(format!(
+            "cycle detected: recycle loops require a different dynamic model; nodes in or downstream of cycles: {shown}{more}"
+        ));
     }
     let mut nodes = Vec::new();
     for id in &order {
         let t = &totals[id];
-        nodes.push(Balance::new(id.clone(), t.input, t.output, model.tolerance)?);
+        nodes.push(Balance::new(
+            id.clone(),
+            t.input,
+            t.output,
+            model.tolerance,
+            model.relative_tolerance,
+        )?);
     }
     // Boundary check uses only external streams, so common internal flows cancel.
-    let network = Balance::new("__network__".into(), external_input, external_output, model.tolerance)?;
-    let overall = nodes.iter().map(|n| n.verdict).chain([network.verdict]).max().expect("nonempty");
+    let network = Balance::new(
+        "__network__".into(),
+        external_input,
+        external_output,
+        model.tolerance,
+        model.relative_tolerance,
+    )?;
+    let overall = nodes
+        .iter()
+        .map(|n| n.verdict)
+        .chain([network.verdict])
+        .max()
+        .expect("nonempty");
     normalized.sort_by(|a, b| a.id.cmp(&b.id));
     Ok(Report {
         schema_version: 1,
         basis: model.basis,
         canonical_unit: model.basis.unit().into(),
         tolerance: model.tolerance,
+        relative_tolerance: model.relative_tolerance,
         overall,
         topological_order: order,
         network,
@@ -347,10 +450,40 @@ pub fn audit(model: Model) -> Result<Report, String> {
 }
 
 pub fn report_text(report: &Report) -> String {
+    use formats::display as d;
     use std::fmt::Write as _;
-    let mut s = format!("Brookvane Cascade — static mass audit\nBasis: {} | tolerance: {} | overall: {}\n", report.canonical_unit, report.tolerance, report.overall.label());
+    let mut s = format!(
+        "Brookvane Cascade — static mass audit\nBasis: {} | tolerance: {} | overall: {}",
+        report.canonical_unit,
+        report.tolerance,
+        report.overall.label()
+    );
+    if report.relative_tolerance > 0.0 {
+        write!(
+            &mut s,
+            " | relative tolerance: {}",
+            report.relative_tolerance
+        )
+        .expect("write string");
+    }
+    s.push('\n');
     for r in report.nodes.iter().chain([&report.network]) {
-        writeln!(&mut s, "{}: in={} out={} residual={} bounds=[{},{}] {}", r.id, r.input.nominal, r.output.nominal, r.residual.nominal, r.residual.lower, r.residual.upper, r.verdict.label()).expect("write string");
+        write!(
+            &mut s,
+            "{}: in={} out={} residual={} bounds=[{},{}] {}",
+            r.id,
+            d(r.input.nominal),
+            d(r.output.nominal),
+            d(r.residual.nominal),
+            d(r.residual.lower),
+            d(r.residual.upper),
+            r.verdict.label()
+        )
+        .expect("write string");
+        if let Some(t) = r.effective_tolerance {
+            write!(&mut s, " effective_tolerance={}", d(t)).expect("write string");
+        }
+        s.push('\n');
     }
     s
 }
@@ -360,8 +493,29 @@ pub fn report_csv(report: &Report) -> String {
     // ambiguity is possible; numeric cells are machine-readable.
     let mut s = String::from("scope,id,unit,tolerance,input_nominal,input_lower,input_upper,output_nominal,output_lower,output_upper,residual_nominal,residual_lower,residual_upper,verdict\n");
     for r in report.nodes.iter().chain([&report.network]) {
-        let scope = if r.id == "__network__" { "network" } else { "node" };
-        writeln!(&mut s, "{scope},{},{},{},{},{},{},{},{},{},{},{},{},{}",r.id,report.canonical_unit,report.tolerance,r.input.nominal,r.input.lower,r.input.upper,r.output.nominal,r.output.lower,r.output.upper,r.residual.nominal,r.residual.lower,r.residual.upper,r.verdict.label()).expect("write string");
+        let scope = if r.id == "__network__" {
+            "network"
+        } else {
+            "node"
+        };
+        writeln!(
+            &mut s,
+            "{scope},{},{},{},{},{},{},{},{},{},{},{},{},{}",
+            r.id,
+            report.canonical_unit,
+            report.tolerance,
+            r.input.nominal,
+            r.input.lower,
+            r.input.upper,
+            r.output.nominal,
+            r.output.lower,
+            r.output.upper,
+            r.residual.nominal,
+            r.residual.lower,
+            r.residual.upper,
+            r.verdict.label()
+        )
+        .expect("write string");
     }
     s
 }

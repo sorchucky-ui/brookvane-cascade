@@ -1,0 +1,41 @@
+name: Bug report
+description: Report incorrect calculations, unexpected errors or crashes
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never include private plant data, customer information, secrets or patent material.
+        Report security vulnerabilities privately as described in SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: Version and operating system
+      description: Output of brookvane-cascade --version and your operating system.
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the actual and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Minimal public or synthetic input
+      description: Include units and tolerances.
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and output
+      render: shell
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This report contains only data that I am allowed to publish.
+          required: true

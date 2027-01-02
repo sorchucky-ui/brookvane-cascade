@@ -1,6 +1,7 @@
 # Dependency snapshot (local cached metadata)
 
-Versions are fixed by Cargo.lock; metadata is from the successful offline build, not a vulnerability scan or independent license opinion. These are upstream dependency license declarations; this project does not vendor them. Review upstream notices and the licenses for source/binary redistribution before publication.
+Versions are fixed by Cargo.lock; metadata is from a successful offline build and is not an independent license opinion.
+CI runs `cargo audit` against the RustSec advisory database and `cargo deny` against [deny.toml](../deny.toml). These are upstream dependency license declarations; this project does not vendor them. Review upstream notices and the licenses for source/binary redistribution before publication.
 
 | Dependency | Version | Declared SPDX | Declared Rust version |
 |---|---|---|---|

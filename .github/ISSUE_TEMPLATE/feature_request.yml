@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest an improvement or a new material-flow use case
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to check or export?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and public references
+      description: Do not include confidential data or patent material.
