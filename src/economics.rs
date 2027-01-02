@@ -360,3 +360,293 @@ pub fn reagent_breakeven_price_per_t(delta_revenue: Money, reagent_tonnes: f64) 
         Some(delta_revenue.to_units_f64() / reagent_tonnes)
     }
 }
+
+/// Supported UI/report display languages mapped to display currencies.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DisplayLanguage {
+    Ru,
+    En,
+    Zh,
+}
+
+impl DisplayLanguage {
+    /// Display currency code for this language: RU -> RUB, EN -> USD, ZH -> CNY.
+    pub fn display_currency(self) -> &'static str {
+        match self {
+            Self::Ru => "RUB",
+            Self::En => "USD",
+            Self::Zh => "CNY",
+        }
+    }
+}
+
+fn default_nominal() -> u32 {
+    1
+}
+
+/// Official (CBR RF) or explicitly overridden (contract/assumed) exchange rate to RUB.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct FxRate {
+    /// ISO currency code (e.g. "USD", "CNY").
+    pub currency: String,
+    /// Official CBR nominal (e.g. 1 or 10 for CNY).
+    #[serde(default = "default_nominal")]
+    pub nominal: u32,
+    /// Value in RUB per `nominal` units of `currency`.
+    pub value_rub: f64,
+    /// Rate date in ISO `YYYY-MM-DD`.
+    pub date: String,
+    /// Source URL or description (e.g. CBR XML daily URL).
+    pub source: String,
+    /// Optional 64-hex SHA-256 of the primary source response (e.g. raw CBR XML bytes).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sha256: Option<String>,
+    /// Evidence status: `measured` (official CBR), `contract` (contractual override), or `assumed`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub status: Option<crate::evidence::DataStatus>,
+    /// Optional link to an entry in `evidence_registry`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_id: Option<String>,
+}
+
+impl FxRate {
+    /// Validate FX rate fields and return exact RUB per 1 unit of `currency` (`value_rub / nominal`).
+    pub fn rub_per_unit(&self) -> Result<f64, String> {
+        if self.currency.trim().is_empty() {
+            return Err("fx_rate currency must not be empty".into());
+        }
+        if self.nominal == 0 {
+            return Err(format!("fx_rate {}: nominal must be >= 1", self.currency));
+        }
+        if !self.value_rub.is_finite() || self.value_rub <= 0.0 {
+            return Err(format!(
+                "fx_rate {}: value_rub must be finite and positive",
+                self.currency
+            ));
+        }
+        if self.source.trim().is_empty() {
+            return Err(format!(
+                "fx_rate {}: source must not be empty",
+                self.currency
+            ));
+        }
+        if let Some(h) = &self.sha256 {
+            if h.len() != 64 || !h.bytes().all(|b| b.is_ascii_hexdigit()) {
+                return Err(format!(
+                    "fx_rate {}: sha256 must be 64 hex characters",
+                    self.currency
+                ));
+            }
+        }
+        Ok(self.value_rub / f64::from(self.nominal))
+    }
+}
+
+/// Display-only currency conversion result. Base `source_rub` is never mutated.
+#[derive(Debug, Clone, Serialize)]
+pub struct DisplayMoney {
+    pub display: String,
+    pub currency: String,
+    /// Exact untouched base amount in RUB (`Money` on `i128`).
+    pub source_rub: Money,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub converted_value: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rate_rub_per_unit: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub nominal: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rate_date: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rate_status: Option<crate::evidence::DataStatus>,
+    pub rate_missing: bool,
+    pub formula: String,
+}
+
+/// Single-place rounding and display conversion from base RUB `Money` to the language's currency.
+///
+/// - `Ru` -> `RUB` (`₽`), no FX conversion needed
+/// - `En` -> `USD`
+/// - `Zh` -> `CNY` (explicitly labelled `CNY` to avoid confusion with JPY)
+/// - When no rate is available for `USD` or `CNY`, never returns `0` or `NaN`:
+///   sets `rate_missing = true` and displays a localized "FX rate not set" notice with base RUB.
+pub fn format_money_for_language(
+    rub: Money,
+    lang: DisplayLanguage,
+    rates: &[FxRate],
+    decimals: usize,
+) -> DisplayMoney {
+    let rub_val = rub.to_units_f64();
+    if lang == DisplayLanguage::Ru {
+        return DisplayMoney {
+            display: format!("{rub_val:.decimals$} ₽"),
+            currency: "RUB".into(),
+            source_rub: rub,
+            converted_value: Some(rub_val),
+            rate_rub_per_unit: Some(1.0),
+            nominal: Some(1),
+            rate_date: None,
+            rate_status: None,
+            rate_missing: false,
+            formula: format!("{rub_val:.decimals$} RUB (base currency)"),
+        };
+    }
+
+    let target = lang.display_currency();
+    let found = rates
+        .iter()
+        .find(|r| r.currency.eq_ignore_ascii_case(target));
+    let Some(fx) = found else {
+        let missing_label = match lang {
+            DisplayLanguage::En => format!("FX rate not set ({rub_val:.decimals$} RUB)"),
+            DisplayLanguage::Zh => format!("未设置汇率 ({rub_val:.decimals$} RUB)"),
+            DisplayLanguage::Ru => format!("курс не задан ({rub_val:.decimals$} ₽)"),
+        };
+        return DisplayMoney {
+            display: missing_label,
+            currency: "RUB".into(),
+            source_rub: rub,
+            converted_value: None,
+            rate_rub_per_unit: None,
+            nominal: None,
+            rate_date: None,
+            rate_status: None,
+            rate_missing: true,
+            formula: format!(
+                "no {target}/RUB rate provided; showing base {rub_val:.decimals$} RUB"
+            ),
+        };
+    };
+
+    let Ok(rate) = fx.rub_per_unit() else {
+        return DisplayMoney {
+            display: format!("FX rate invalid ({rub_val:.decimals$} RUB)"),
+            currency: "RUB".into(),
+            source_rub: rub,
+            converted_value: None,
+            rate_rub_per_unit: None,
+            nominal: Some(fx.nominal),
+            rate_date: Some(fx.date.clone()),
+            rate_status: fx.status,
+            rate_missing: true,
+            formula: format!("invalid {target}/RUB rate"),
+        };
+    };
+
+    // Single-place display conversion and rounding:
+    let raw_converted = rub_val / rate;
+    let factor = 10_f64.powi(decimals as i32);
+    let rounded = (raw_converted * factor).round() / factor;
+    let clean = if rounded.abs() < 1e-12 { 0.0 } else { rounded };
+    let display = format!("{clean:.decimals$} {target}");
+    let formula = format!(
+        "{rub_val:.2} RUB / ({:.4} RUB / {} {target}) = {clean:.decimals$} {target}",
+        fx.value_rub, fx.nominal
+    );
+
+    DisplayMoney {
+        display,
+        currency: target.into(),
+        source_rub: rub,
+        converted_value: Some(clean),
+        rate_rub_per_unit: Some(rate),
+        nominal: Some(fx.nominal),
+        rate_date: Some(fx.date.clone()),
+        rate_status: fx.status,
+        rate_missing: false,
+        formula,
+    }
+}
+
+fn extract_tag<'a>(chunk: &'a str, tag: &str) -> Option<&'a str> {
+    let open = format!("<{tag}>");
+    let close = format!("</{tag}>");
+    let start = chunk.find(&open)? + open.len();
+    let end = chunk[start..].find(&close)? + start;
+    Some(chunk[start..end].trim())
+}
+
+/// Zero-dependency parser for official CBR RF `XML_daily.asp` response bytes.
+///
+/// Extracts requested currency codes (e.g. `["USD", "CNY"]`), respects `<Nominal>`
+/// (e.g. 1 or 10 for CNY), converts CBR `DD.MM.YYYY` date to ISO `YYYY-MM-DD`,
+/// and attaches the exact SHA-256 hash of the raw XML response bytes.
+pub fn parse_cbr_xml_daily(
+    xml_bytes: &[u8],
+    currencies: &[&str],
+    source_url: &str,
+) -> Result<Vec<FxRate>, String> {
+    let sha256 = crate::sha256::hex(xml_bytes);
+    // CBR XML tags, Date, CharCode, Nominal, and Value are pure ASCII (even in windows-1251).
+    let ascii: String = xml_bytes
+        .iter()
+        .map(|&b| if b < 128 { b as char } else { '?' })
+        .collect();
+
+    let date_marker = "Date=\"";
+    let d_start = ascii
+        .find(date_marker)
+        .ok_or_else(|| "CBR XML missing ValCurs Date attribute".to_string())?
+        + date_marker.len();
+    let d_end = ascii[d_start..]
+        .find('"')
+        .ok_or_else(|| "CBR XML malformed Date attribute".to_string())?
+        + d_start;
+    let raw_date = &ascii[d_start..d_end];
+    let iso_date =
+        if raw_date.len() == 10 && raw_date.as_bytes()[2] == b'.' && raw_date.as_bytes()[5] == b'.'
+        {
+            format!(
+                "{}-{}-{}",
+                &raw_date[6..10],
+                &raw_date[3..5],
+                &raw_date[0..2]
+            )
+        } else {
+            raw_date.to_string()
+        };
+
+    let mut out = Vec::new();
+    let mut rest = ascii.as_str();
+    while let Some(v_start) = rest.find("<Valute") {
+        let after = &rest[v_start..];
+        let Some(v_end) = after.find("</Valute>") else {
+            break;
+        };
+        let block = &after[..v_end];
+        rest = &after[v_end + "</Valute>".len()..];
+
+        let Some(code) = extract_tag(block, "CharCode") else {
+            continue;
+        };
+        if !currencies.iter().any(|c| c.eq_ignore_ascii_case(code)) {
+            continue;
+        }
+        let nominal_str = extract_tag(block, "Nominal")
+            .ok_or_else(|| format!("CBR XML {code}: missing Nominal"))?;
+        let value_str =
+            extract_tag(block, "Value").ok_or_else(|| format!("CBR XML {code}: missing Value"))?;
+        let nominal: u32 = nominal_str
+            .parse()
+            .map_err(|_| format!("CBR XML {code}: invalid Nominal {nominal_str:?}"))?;
+        let value_rub: f64 = value_str
+            .replace(',', ".")
+            .parse()
+            .map_err(|_| format!("CBR XML {code}: invalid Value {value_str:?}"))?;
+        let fx = FxRate {
+            currency: code.to_uppercase(),
+            nominal,
+            value_rub,
+            date: iso_date.clone(),
+            source: source_url.to_string(),
+            sha256: Some(sha256.clone()),
+            status: Some(crate::evidence::DataStatus::Measured),
+            evidence_id: None,
+        };
+        fx.rub_per_unit()?;
+        out.push(fx);
+    }
+    Ok(out)
+}

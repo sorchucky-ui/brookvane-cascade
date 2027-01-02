@@ -200,6 +200,8 @@ pub fn parse_csv(input: &str, basis: Basis, tolerance: f64) -> Result<Model, Str
         facilities: None,
         profiles: None,
         evidence_registry: None,
+        fx_rates: None,
+        scenarios: None,
         flows,
     })
 }

@@ -65,6 +65,12 @@ pub struct Model {
     /// Optional centralized evidence registry (schema v2 only).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub evidence_registry: Option<Vec<evidence::EvidenceRecord>>,
+    /// Optional official (CBR RF) or overridden FX rates for display conversion (schema v2 only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fx_rates: Option<Vec<economics::FxRate>>,
+    /// Optional mutually exclusive economic scenarios in base currency RUB (schema v2 only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scenarios: Option<Vec<economics::ScenarioInput>>,
 }
 #[derive(Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -376,6 +382,8 @@ impl From<LegacyModel> for Model {
             facilities: None,
             profiles: None,
             evidence_registry: None,
+            fx_rates: None,
+            scenarios: None,
         }
     }
 }

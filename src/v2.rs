@@ -344,6 +344,8 @@ pub(crate) fn validate(model: &Model) -> Result<(), String> {
         let has_v2 = model.facilities.is_some()
             || model.profiles.is_some()
             || model.evidence_registry.is_some()
+            || model.fx_rates.is_some()
+            || model.scenarios.is_some()
             || model
                 .nodes
                 .iter()
@@ -571,6 +573,21 @@ pub(crate) fn validate(model: &Model) -> Result<(), String> {
         }
     }
     crate::evidence::validate_registry(model)?;
+    if let Some(rates) = &model.fx_rates {
+        let mut seen = BTreeSet::new();
+        for r in rates {
+            r.rub_per_unit()?;
+            let code = r.currency.to_uppercase();
+            if !seen.insert(code.clone()) {
+                return Err(format!("duplicate fx_rate for currency {code}"));
+            }
+        }
+    }
+    if let Some(scenarios) = &model.scenarios {
+        if !scenarios.is_empty() {
+            crate::economics::compare_scenarios(scenarios)?;
+        }
+    }
     if let Some(p) = &model.profiles {
         let mut seen = BTreeSet::new();
         for j in &p.jurisdictions {
@@ -793,6 +810,10 @@ pub struct V2Audit {
     pub manifest: crate::evidence::AuditManifest,
     pub evidence_coverage: crate::evidence::EvidenceCoverage,
     pub lineage: Vec<crate::evidence::LineageEntry>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub fx_rates: Vec<crate::economics::FxRate>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scenario_comparison: Option<crate::economics::ScenarioComparison>,
 }
 
 #[derive(Default)]
@@ -1363,12 +1384,37 @@ pub(crate) fn evaluate(
     let (manifest, evidence_coverage, lineage) =
         crate::evidence::compute_coverage_and_lineage(model, canonical_flows, order)?;
 
+    let fx_rates = model.fx_rates.clone().unwrap_or_default();
+    let scenario_comparison = match &model.scenarios {
+        Some(sc) if !sc.is_empty() => Some(crate::economics::compare_scenarios(sc)?),
+        _ => None,
+    };
+    let economics_axis = match &scenario_comparison {
+        Some(cmp) => {
+            let contribs: Vec<i128> = cmp
+                .scenarios
+                .iter()
+                .filter_map(|s| s.contribution.map(|m| m.micro))
+                .collect();
+            if contribs.len() == cmp.scenarios.len() && !contribs.is_empty() {
+                if contribs.iter().any(|&c| c > 0) {
+                    EconomicsStatus::Positive
+                } else {
+                    EconomicsStatus::Negative
+                }
+            } else {
+                EconomicsStatus::Incomplete
+            }
+        }
+        None => EconomicsStatus::Incomplete,
+    };
+
     Ok(V2Audit {
         axes: VerdictAxes {
             physical_consistency,
             data_quality,
             regulatory_applicability,
-            economics: EconomicsStatus::Incomplete,
+            economics: economics_axis,
             not_a_legal_assessment: true,
         },
         confirmed_mass_share,
@@ -1381,5 +1427,7 @@ pub(crate) fn evaluate(
         manifest,
         evidence_coverage,
         lineage,
+        fx_rates,
+        scenario_comparison,
     })
 }
