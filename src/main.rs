@@ -10,7 +10,7 @@ use std::path::Path;
 
 const MAX_BYTES: u64 = 4 * 1024 * 1024;
 const HELP: &str = concat!(
-    "brookvane-cascade ",
+    "Provena Cascade by Brookvane (https://brookvane.ru)\nCLI: brookvane-cascade ",
     env!("CARGO_PKG_VERSION"),
     "
 Usage:

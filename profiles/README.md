@@ -33,4 +33,4 @@ The SHA-256 hash of each profile is calculated over the exact JSON file bytes.
 When updating a profile, update its `version`, `as_of` date and the verification
 dates of rechecked regulations.
 
-> Brookvane Cascade checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.
+> Provena Cascade by Brookvane checks the consistency of the input data and does not provide a legal assessment of compliance. The calculation is not a recommendation of equipment or suppliers, is illustrative, and does not guarantee reduced payments or revenue. The company checks and submits final reports to the competent authorities.

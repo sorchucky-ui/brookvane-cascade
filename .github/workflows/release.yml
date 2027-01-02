@@ -137,7 +137,7 @@ jobs:
           prerelease=()
           case "$TAG" in *-*) prerelease=(--prerelease) ;; esac
           # Publish only after every asset has been uploaded.
-          gh release create "$TAG" dist/* --verify-tag --draft --title "Brookvane Cascade $TAG" --notes-file release-notes.md "${prerelease[@]}"
+          gh release create "$TAG" dist/* --verify-tag --draft --title "Provena Cascade by Brookvane $TAG" --notes-file release-notes.md "${prerelease[@]}"
           gh release edit "$TAG" --draft=false
 
   publish-crate:

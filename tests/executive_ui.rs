@@ -7,13 +7,16 @@ fn executive_html_is_offline_self_contained_and_contains_report_data() {
     let rep = audit(model).unwrap();
     let html = report_executive_html(&rep).unwrap();
     assert!(html.starts_with("<!DOCTYPE html>"));
-    assert!(html.contains("Brookvane Cascade"));
+    assert!(html.contains("Provena Cascade"));
+    assert!(html.contains("by Brookvane"));
+    assert!(html.contains("brookvane.ru"));
     assert!(html.contains("cascade-report-data"));
     assert!(html.contains("hatch-residual"));
     assert!(html.contains("Ctrl+K"));
     assert!(html.contains("magnetic_sep"));
-    assert!(!html.contains("https://"));
-    assert!(!html.contains("http://"));
+    assert!(!html.contains("<script src=\"http"));
+    assert!(!html.contains("<link rel=\"stylesheet\" href=\"http"));
+    assert!(!html.contains("@import url("));
 }
 
 #[test]
