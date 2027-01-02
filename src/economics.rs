@@ -81,10 +81,31 @@ impl Money {
         (self.micro as f64) / (MICRO as f64)
     }
 
-    /// Format in millions (dividing by `10^6` ONLY at display time) with `decimals` places.
+    /// Format in millions (dividing by `10^6` ONLY at display time) with `decimals` places,
+    /// using exact `i128` integer arithmetic (half-away-from-zero rounding) without `f64` drift.
     pub fn format_millions(self, decimals: usize) -> String {
-        let millions = (self.micro as f64) / 1_000_000_000_000.0;
-        format!("{millions:.decimals$}")
+        let dec = decimals.min(12);
+        let neg = self.micro < 0;
+        let abs = self.micro.unsigned_abs();
+        let divisor = 10_u128.pow((12 - dec) as u32);
+        let rounded_scaled = (abs + divisor / 2) / divisor;
+        let sign = if neg && rounded_scaled > 0 { "-" } else { "" };
+        if dec == 0 {
+            return format!("{sign}{rounded_scaled}");
+        }
+        let frac_mod = 10_u128.pow(dec as u32);
+        let int_part = rounded_scaled / frac_mod;
+        let frac_part = rounded_scaled % frac_mod;
+        let extra_zeros = decimals.saturating_sub(12);
+        if extra_zeros == 0 {
+            format!("{sign}{int_part}.{frac_part:0width$}", width = dec)
+        } else {
+            format!(
+                "{sign}{int_part}.{frac_part:0width$}{zeros}",
+                width = dec,
+                zeros = "0".repeat(extra_zeros)
+            )
+        }
     }
 }
 
@@ -241,15 +262,67 @@ pub fn compare_scenarios(inputs: &[ScenarioInput]) -> Result<ScenarioComparison,
 
     let mut summaries = Vec::with_capacity(inputs.len());
     for sc in inputs {
+        if !sc.matrix_tonnes.is_finite() || sc.matrix_tonnes < 0.0 {
+            return Err(format!(
+                "scenario {}: matrix_tonnes must be finite and nonnegative",
+                sc.id
+            ));
+        }
+        if let Some(mp) = sc.matrix_price_per_t {
+            if mp.micro < 0 {
+                return Err(format!(
+                    "scenario {}: matrix_price_per_t must be nonnegative",
+                    sc.id
+                ));
+            }
+        }
+        if let Some(opex) = sc.opex {
+            if opex.micro < 0 {
+                return Err(format!("scenario {}: opex must be nonnegative", sc.id));
+            }
+        }
+        if let Some(sav) = sc.verified_disposal_savings {
+            if sav.micro < 0 {
+                return Err(format!(
+                    "scenario {}: verified_disposal_savings must be nonnegative",
+                    sc.id
+                ));
+            }
+        }
+
         let mut non_matrix = Money::from_units(0);
         let mut unsold = 0usize;
         for st in &sc.streams {
+            if !st.payable_tonnes.is_finite() || st.payable_tonnes < 0.0 {
+                return Err(format!(
+                    "scenario {} stream {}: payable_tonnes must be finite and nonnegative",
+                    sc.id, st.flow_id
+                ));
+            }
+            for (field, val) in [
+                ("unit_price", st.unit_price),
+                ("impurity_discount_per_t", st.impurity_discount_per_t),
+                ("logistics_per_t", st.logistics_per_t),
+                ("preparation_per_t", st.preparation_per_t),
+            ] {
+                if let Some(m) = val {
+                    if m.micro < 0 {
+                        return Err(format!(
+                            "scenario {} stream {}: {field} must be nonnegative",
+                            sc.id, st.flow_id
+                        ));
+                    }
+                }
+            }
             if st.status != ProductStatus::Sold {
                 unsold += 1;
                 continue;
             }
             let Some(price) = st.unit_price else {
-                continue;
+                return Err(format!(
+                    "scenario {} stream {}: status 'sold' requires unit_price",
+                    sc.id, st.flow_id
+                ));
             };
             let disc = st.impurity_discount_per_t.unwrap_or(Money::from_units(0));
             let logi = st.logistics_per_t.unwrap_or(Money::from_units(0));
@@ -426,6 +499,12 @@ impl FxRate {
                 self.currency
             ));
         }
+        if !crate::evidence::valid_iso_date(&self.date) {
+            return Err(format!(
+                "fx_rate {}: date {:?} must be YYYY-MM-DD",
+                self.currency, self.date
+            ));
+        }
         if self.source.trim().is_empty() {
             return Err(format!(
                 "fx_rate {}: source must not be empty",
@@ -478,6 +557,7 @@ pub fn format_money_for_language(
     rates: &[FxRate],
     decimals: usize,
 ) -> DisplayMoney {
+    let decimals = decimals.min(12);
     let rub_val = rub.to_units_f64();
     if lang == DisplayLanguage::Ru {
         return DisplayMoney {

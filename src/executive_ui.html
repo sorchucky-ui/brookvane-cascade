@@ -193,9 +193,9 @@ table.data tbody tr:hover, table.data tbody tr.selected { background: var(--surf
   var report = JSON.parse(document.getElementById("cascade-report-data").textContent);
   var v2 = report.v2_audit || null;
   var I18N = {
-    ru: { search: "Поиск узлов, потоков, элементов...", sankey: "Интерактивная схема материальных потоков (Sankey)", tabFlows: "Потоки и узлы", tabElements: "Элементные балансы", tabCompare: "Сценарии и экономика", legal: "Не является юридической оценкой или сертификатом", axPhys: "Физика", axData: "Данные", axReg: "Нормы", axEcon: "Экономика", kpi1: "Материальный баланс", kpi2: "Подтверждённые замеры", kpi3: "Неопределённость", kpi4: "Элементы и фазы", kpi5: "Выручка сценария А", formula: "Формула расчёта", values: "Подставленные значения", provenance: "Первичные источники", unallocated: "Не распределено (остаток)", fxMissing: "курс не задан", fxPrefix: "по курсу ЦБ РФ на", baseRub: "Исходная сумма (RUB)", fxRate: "Курс пересчёта", fxStatus: "Статус курса", fxSource: "Источник курса" },
-    en: { search: "Search nodes, flows, elements...", sankey: "Interactive Material Flow Diagram (Sankey)", tabFlows: "Flows & Nodes", tabElements: "Elemental Balances", tabCompare: "Scenarios & Economics", legal: "Not a legal assessment or certification", axPhys: "Physical", axData: "Data quality", axReg: "Regulatory", axEcon: "Economics", kpi1: "Material Balance", kpi2: "Confirmed Measurements", kpi3: "Uncertainty Bounds", kpi4: "Elements & Phases", kpi5: "Scenario A Revenue", formula: "Formula", values: "Substituted Values", provenance: "Primary Evidence", unallocated: "Unallocated (residual)", fxMissing: "FX rate not set", fxPrefix: "CBR RF rate on", baseRub: "Base amount (RUB)", fxRate: "FX rate", fxStatus: "Rate status", fxSource: "Rate source" },
-    zh: { search: "搜索节点、物流、元素...", sankey: "交互式物料流图 (Sankey)", tabFlows: "物流与节点", tabElements: "元素平衡", tabCompare: "方案对比与经济性", legal: "不构成法律评估或认证", axPhys: "物理一致性", axData: "数据质量", axReg: "法规适用性", axEcon: "经济性", kpi1: "物料平衡", kpi2: "已核实计量占比", kpi3: "不确定性区间", kpi4: "元素与物相", kpi5: "方案 A 营收", formula: "计算公式", values: "代入数值", provenance: "原始凭证", unallocated: "未分配余量", fxMissing: "未设置汇率", fxPrefix: "俄央行汇率", baseRub: "原始金额 (RUB)", fxRate: "换算汇率", fxStatus: "汇率状态", fxSource: "汇率来源" }
+    ru: { search: "Поиск узлов, потоков, элементов...", sankey: "Интерактивная схема материальных потоков (Sankey)", tabFlows: "Потоки и узлы", tabElements: "Элементные балансы", tabCompare: "Сценарии и экономика", legal: "Не является юридической оценкой или сертификатом", axPhys: "Физика", axData: "Данные", axReg: "Нормы", axEcon: "Экономика", kpi1: "Материальный баланс", kpi2: "Подтверждённые замеры", kpi3: "Неопределённость", kpi4: "Элементы и фазы", kpi5: "Выручка сценария А", formula: "Формула расчёта", values: "Подставленные значения", provenance: "Первичные источники", unallocated: "Не распределено (остаток)", fxMissing: "курс не задан", fxPrefix: "по курсу ЦБ РФ на", baseRub: "Исходная сумма (RUB)", fxRate: "Курс пересчёта", fxStatus: "Статус курса", fxSource: "Источник курса", fxDisplay: "Отображение", fxDate: "Дата курса", baseLabel: "база", rubMln: " млн ₽", rubUnit: " ₽" },
+    en: { search: "Search nodes, flows, elements...", sankey: "Interactive Material Flow Diagram (Sankey)", tabFlows: "Flows & Nodes", tabElements: "Elemental Balances", tabCompare: "Scenarios & Economics", legal: "Not a legal assessment or certification", axPhys: "Physical", axData: "Data quality", axReg: "Regulatory", axEcon: "Economics", kpi1: "Material Balance", kpi2: "Confirmed Measurements", kpi3: "Uncertainty Bounds", kpi4: "Elements & Phases", kpi5: "Scenario A Revenue", formula: "Formula", values: "Substituted Values", provenance: "Primary Evidence", unallocated: "Unallocated (residual)", fxMissing: "FX rate not set", fxPrefix: "CBR RF rate on", baseRub: "Base amount (RUB)", fxRate: "FX rate", fxStatus: "Rate status", fxSource: "Rate source", fxDisplay: "Display", fxDate: "Rate date", baseLabel: "base", rubMln: "M RUB", rubUnit: " RUB" },
+    zh: { search: "搜索节点、物流、元素...", sankey: "交互式物料流图 (Sankey)", tabFlows: "物流与节点", tabElements: "元素平衡", tabCompare: "方案对比与经济性", legal: "不构成法律评估或认证", axPhys: "物理一致性", axData: "数据质量", axReg: "法规适用性", axEcon: "经济性", kpi1: "物料平衡", kpi2: "已核实计量占比", kpi3: "不确定性区间", kpi4: "元素与物相", kpi5: "方案 A 营收", formula: "计算公式", values: "代入数值", provenance: "原始凭证", unallocated: "未分配余量", fxMissing: "未设置汇率", fxPrefix: "俄央行汇率", baseRub: "原始金额 (RUB)", fxRate: "换算汇率", fxStatus: "汇率状态", fxSource: "汇率来源", fxDisplay: "显示金额", fxDate: "汇率日期", baseLabel: "基准", rubMln: " 百万 RUB", rubUnit: " RUB" }
   };
   var params = new URLSearchParams(window.location.search);
   if (params.get("theme") === "light") document.documentElement.setAttribute("data-theme", "light");
@@ -215,7 +215,8 @@ table.data tbody tr:hover, table.data tbody tr.selected { background: var(--surf
     var rub = moneyObj.micro / 1000000;
     var code = langCurrency(state.lang);
     var scale = inMillions ? 1000000 : 1;
-    var rubDisplay = (rub / scale).toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (inMillions ? " млн ₽" : " ₽");
+    var rubLoc = state.lang === "en" ? "en-US" : state.lang === "zh" ? "zh-CN" : "ru-RU";
+    var rubDisplay = (rub / scale).toLocaleString(rubLoc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + (inMillions ? t.rubMln : t.rubUnit);
     if (code === "RUB") {
       return { text: rubDisplay, rubText: rubDisplay, missing: false, fx: null, ratePerUnit: 1, formula: rub.toFixed(2) + " RUB (base currency)" };
     }
@@ -236,7 +237,7 @@ table.data tbody tr:hover, table.data tbody tr.selected { background: var(--surf
   function fmtNum(n) {
     if (n === null || n === undefined || !isFinite(n)) return "—";
     if (Math.abs(n) < 1e-9) n = 0;
-    if (Math.abs(n) >= 1000) return (n / 1000).toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " t";
+    if (Math.abs(n) >= 1000) return (n / 1000).toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + (report.canonical_unit === "kg/h" ? " t/h" : " t");
     return n.toLocaleString("ru-RU", { maximumFractionDigits: 4 }) + " " + report.canonical_unit;
   }
   function pct(x) { return (x * 100).toFixed(1) + "%"; }
@@ -296,11 +297,12 @@ table.data tbody tr:hover, table.data tbody tr.selected { background: var(--surf
   function inspectMoney(title, moneyObj) {
     var t = I18N[state.lang] || I18N.ru;
     var conv = convertMoney(moneyObj, true);
-    var kvs = [[t.baseRub, (moneyObj.micro / 1000000).toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₽"], ["Display (" + langCurrency(state.lang) + ")", conv.text]];
+    var rubLoc = state.lang === "en" ? "en-US" : state.lang === "zh" ? "zh-CN" : "ru-RU";
+    var kvs = [[t.baseRub, (moneyObj.micro / 1000000).toLocaleString(rubLoc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + t.rubUnit], [t.fxDisplay + " (" + langCurrency(state.lang) + ")", conv.text]];
     var evs = [];
     if (conv.fx) {
       kvs.push([t.fxRate, "1 " + conv.fx.currency + " = " + conv.ratePerUnit.toFixed(4) + " ₽ (Nominal " + conv.fx.nominal + ")"]);
-      kvs.push(["Date", fmtDateRu(conv.fx.date)]);
+      kvs.push([t.fxDate, fmtDateRu(conv.fx.date)]);
       kvs.push([t.fxStatus, conv.fx.status || "unknown"]);
       evs.push(conv.fx.source);
       if (conv.fx.sha256) evs.push("sha256:" + conv.fx.sha256.slice(0, 16) + "...");
@@ -335,10 +337,10 @@ table.data tbody tr:hover, table.data tbody tr.selected { background: var(--surf
     var sc0 = (v2 && v2.scenario_comparison && v2.scenario_comparison.scenarios.length > 0) ? v2.scenario_comparison.scenarios[0] : null;
     var revConv = sc0 ? convertMoney(sc0.total_revenue, true) : null;
     var kpi5Val = revConv ? revConv.text : "—";
-    var kpi5Sub = revConv ? ("base: " + revConv.rubText) : "no scenarios";
+    var kpi5Sub = revConv ? (t.baseLabel + ": " + revConv.rubText) : "no scenarios";
     var cards = [
       { id: "kpi-balance", label: t.kpi1, val: fmtNum(net.residual.nominal), sub: "in " + fmtNum(net.input.nominal) + " · out " + fmtNum(net.output.nominal), badge: report.overall, fn: function() { var l = v2 ? v2.lineage.find(function(x) { return x.target_id === "__network__"; }) : null; inspectGeneric(t.kpi1, "network_balance", "residual = sum(opening_stocks) + sum(external_inputs) - sum(external_outputs) - sum(closing_stocks)", [["Input", fmtNum(net.input.nominal)], ["Output", fmtNum(net.output.nominal)], ["Residual", fmtNum(net.residual.nominal)], ["Verdict", report.overall]], l ? l.evidence_ids : []); } },
-      { id: "kpi-evidence", label: t.kpi2, val: pct(confirmed), sub: v2 ? ("measured: " + pct(v2.evidence_coverage.external_input_measured_share)) : "v1", badge: v2 ? v2.axes.data_quality : "incomplete", fn: function() { inspectGeneric(t.kpi2, "evidence_coverage", "confirmed_share = sum(evidenced_external_input_mass) / sum(external_input_mass)", v2 ? [["External input", pct(v2.evidence_coverage.external_input_confirmed_share)], ["External output", pct(v2.evidence_coverage.external_output_confirmed_share)], ["All flows", pct(v2.evidence_coverage.all_flows_confirmed_share)]] : [["Schema", "v1"]], v2 ? v2.evidence_coverage.unverified_flow_ids : []); } },
+      { id: "kpi-evidence", label: t.kpi2, val: pct(confirmed), sub: v2 ? ("measured: " + pct(v2.evidence_coverage.external_input_measured_share)) : "v1", badge: v2 ? v2.axes.data_quality : "incomplete", fn: function() { inspectGeneric(t.kpi2, "evidence_coverage", "confirmed_share = sum(confirmed_flow_mass) / sum(total_flow_mass) [measured|contract only]", v2 ? [["External input (confirmed)", pct(v2.evidence_coverage.external_input_confirmed_share)], ["External output (confirmed)", pct(v2.evidence_coverage.external_output_confirmed_share)], ["All flows (confirmed)", pct(v2.evidence_coverage.all_flows_confirmed_share)], ["Documented flows (any status)", pct(v2.evidence_coverage.documented_flows_share)]] : [["Schema", "v1"]], v2 ? v2.evidence_coverage.unverified_flow_ids : []); } },
       { id: "kpi-unc", label: t.kpi3, val: "[" + fmtNum(net.residual.lower) + ", " + fmtNum(net.residual.upper) + "]", sub: "tol ±" + fmtNum(net.effective_tolerance || report.tolerance), badge: net.verdict, fn: function() { inspectGeneric(t.kpi3, "uncertainty", "residual_lower = in_lower - out_upper; residual_upper = in_upper - out_lower", [["Lower", fmtNum(net.residual.lower)], ["Upper", fmtNum(net.residual.upper)], ["Tolerance", fmtNum(net.effective_tolerance || report.tolerance)]], []); } },
       { id: "kpi-elem", label: t.kpi4, val: elemCount + " el", sub: elemFail > 0 ? (elemFail + " failed") : (elemCount > 0 ? "checked" : "none"), badge: v2 ? v2.axes.physical_consistency : "pass", fn: function() { inspectGeneric(t.kpi4, "elements", "element_mass = base_mass(wet|dry) * fraction * unit_scale / oxide_factor", v2 ? v2.elemental_balances.map(function(e) { return [e.element, e.status + " (res " + fmtNum(e.network.residual.nominal) + ")"]; }) : [], []); } },
       { id: "kpi-econ", label: t.kpi5, val: kpi5Val, sub: kpi5Sub, badge: v2 ? v2.axes.economics : "incomplete", fn: function() { if (sc0) inspectMoney(t.kpi5 + " (" + sc0.id + ")", sc0.total_revenue); } }

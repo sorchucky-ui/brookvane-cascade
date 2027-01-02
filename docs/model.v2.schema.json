@@ -90,6 +90,19 @@
                     "type": "number",
                     "minimum": 0,
                     "default": 0
+                  },
+                  "components": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "object"
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 }
               },

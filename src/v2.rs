@@ -148,6 +148,9 @@ pub struct Stock {
     pub opening_uncertainty: f64,
     #[serde(default)]
     pub closing_uncertainty: f64,
+    /// Optional chemical composition of the node stock for elemental balance accounting.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub components: Option<Vec<Component>>,
 }
 
 string_enum!(
@@ -488,11 +491,8 @@ pub(crate) fn validate(model: &Model) -> Result<(), String> {
         if let Some(m) = &flow.moisture {
             check(fraction(m.fraction, "moisture.fraction"))?;
             if let Some(mf) = m.fraction {
-                if flow.mass_basis == Some(MassBasis::Dry)
-                    && mf >= 1.0 - 1e-12
-                    && flow.quantity > 0.0
-                {
-                    return Err(ctx("100% moisture flow cannot have positive dry mass"));
+                if flow.mass_basis == Some(MassBasis::Dry) && mf >= 1.0 - 1e-12 {
+                    return Err(ctx("100% moisture flow cannot use dry mass basis"));
                 }
                 if let Some(components) = &flow.components {
                     let wet_comp_sum: f64 = components
@@ -1021,7 +1021,7 @@ pub(crate) fn evaluate(
         }
         breakdowns.insert(flow.id.clone(), decompose_flow_mass(flow, canonical)?);
     }
-    // 1. Collect all chemical elements mentioned across flows.
+    // 1. Collect all chemical elements mentioned across flows and node stocks.
     let mut elements = BTreeSet::new();
     let mut has_any_unknown_component = false;
     for flow in &model.flows {
@@ -1032,6 +1032,20 @@ pub(crate) fn evaluate(
                     || (c.status.is_none() && c.fraction.is_none())
                 {
                     has_any_unknown_component = true;
+                }
+            }
+        }
+    }
+    for node in &model.nodes {
+        if let Some(stock) = &node.stock {
+            if let Some(comps) = &stock.components {
+                for c in comps {
+                    elements.insert(c.element.clone());
+                    if c.status == Some(ComponentStatus::Unknown)
+                        || (c.status.is_none() && c.fraction.is_none())
+                    {
+                        has_any_unknown_component = true;
+                    }
                 }
             }
         }
@@ -1087,6 +1101,86 @@ pub(crate) fn evaluate(
             match &flow.to {
                 Some(dst) => apply_in(node_acc.get_mut(dst.as_str()).expect("node"), &contrib)?,
                 None => apply_out(&mut net_acc, &contrib)?,
+            }
+        }
+
+        // Account for opening/closing node stocks in elemental balances (opening -> input, closing -> output).
+        for node in &model.nodes {
+            let Some((op, cl)) = node_stocks.get(&node.id) else {
+                continue;
+            };
+            let stock_comps = node.stock.as_ref().and_then(|s| s.components.as_deref());
+            let has_stock_change = (cl.nominal - op.nominal).abs() > 1e-12
+                || (op.upper - op.lower).abs() > 1e-12
+                || (cl.upper - cl.lower).abs() > 1e-12;
+            let stock_elem_contrib = |base: crate::Interval| -> Result<ElemContribution, String> {
+                let Some(comps) = stock_comps else {
+                    return Ok(ElemContribution::Unknown);
+                };
+                let Some(comp) = comps.iter().find(|c| c.element == *element) else {
+                    return Ok(ElemContribution::Unknown);
+                };
+                let raw_unit_scale = match comp.unit {
+                    ComponentUnit::MassFraction => 1.0,
+                    ComponentUnit::Ppm => 1e-6,
+                };
+                let oxide_div = if comp.as_oxide == Some(true) {
+                    let phase = comp.phase.as_deref().unwrap_or("elemental");
+                    crate::elements::lookup_phase_factor(&comp.element, phase)?
+                } else {
+                    1.0
+                };
+                let unit_scale = raw_unit_scale / oxide_div;
+                match comp.status {
+                    Some(ComponentStatus::BelowDetection) => {
+                        let lod = comp.detection_limit.unwrap_or(0.0) * unit_scale;
+                        let upper = base.upper * lod;
+                        if !upper.is_finite() {
+                            return Err("arithmetic overflow in stock elemental balance".into());
+                        }
+                        Ok(ElemContribution::Known(crate::Interval {
+                            nominal: 0.0,
+                            lower: 0.0,
+                            upper,
+                        }))
+                    }
+                    Some(ComponentStatus::Unknown) => Ok(ElemContribution::Unknown),
+                    Some(ComponentStatus::Known) | None => {
+                        let Some(f) = comp.fraction else {
+                            return Ok(ElemContribution::Unknown);
+                        };
+                        Ok(ElemContribution::Known(scale_interval(
+                            base,
+                            f * unit_scale,
+                        )?))
+                    }
+                }
+            };
+            let op_c = stock_elem_contrib(*op)?;
+            let cl_c = stock_elem_contrib(*cl)?;
+            let nacc = node_acc.get_mut(node.id.as_str()).expect("node");
+            match (&op_c, &cl_c) {
+                (ElemContribution::Known(oi), ElemContribution::Known(ci)) => {
+                    for acc in [&mut *nacc, &mut net_acc] {
+                        acc.input = crate::Interval {
+                            nominal: acc.input.nominal + oi.nominal,
+                            lower: acc.input.lower + oi.lower,
+                            upper: acc.input.upper + oi.upper,
+                        };
+                        acc.output = crate::Interval {
+                            nominal: acc.output.nominal + ci.nominal,
+                            lower: acc.output.lower + ci.lower,
+                            upper: acc.output.upper + ci.upper,
+                        };
+                    }
+                }
+                _ if has_stock_change => {
+                    for acc in [&mut *nacc, &mut net_acc] {
+                        acc.has_unknown_input = true;
+                        acc.has_unknown_output = true;
+                    }
+                }
+                _ => {}
             }
         }
 
@@ -1259,15 +1353,35 @@ pub(crate) fn evaluate(
             .chain(elemental_balances.iter().map(|e| e.status)),
     );
 
+    let registry_map: BTreeMap<&str, &crate::evidence::EvidenceRecord> = model
+        .evidence_registry
+        .as_deref()
+        .unwrap_or(&[])
+        .iter()
+        .map(|r| (r.id.as_str(), r))
+        .collect();
     let mut total_mass = 0.0;
     let mut confirmed_mass = 0.0;
-    let mut evidenced_flows = 0usize;
+    let mut documented_flows = 0usize;
+    let mut confirmed_flows = 0usize;
     for flow in &model.flows {
         let m = canonical_flows[&flow.id].nominal;
         total_mass += m;
-        if flow.evidence.is_some() {
-            confirmed_mass += m;
-            evidenced_flows += 1;
+        if let Some(ev) = &flow.evidence {
+            documented_flows += 1;
+            let status = ev
+                .status
+                .or_else(|| {
+                    ev.id
+                        .as_deref()
+                        .and_then(|id| registry_map.get(id))
+                        .and_then(|r| r.status)
+                })
+                .unwrap_or(crate::evidence::DataStatus::Unknown);
+            if status.is_confirmed() {
+                confirmed_mass += m;
+                confirmed_flows += 1;
+            }
         }
     }
     let confirmed_mass_share = if total_mass > 0.0 {
@@ -1275,9 +1389,12 @@ pub(crate) fn evaluate(
     } else {
         0.0
     };
-    let data_quality = if evidenced_flows == 0 {
+    let data_quality = if documented_flows == 0 {
         DataQualityStatus::Incomplete
-    } else if evidenced_flows == model.flows.len() && !has_any_unknown_component {
+    } else if confirmed_flows == model.flows.len()
+        && !model.flows.is_empty()
+        && !has_any_unknown_component
+    {
         DataQualityStatus::Complete
     } else {
         DataQualityStatus::Partial
